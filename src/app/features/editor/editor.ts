@@ -4,7 +4,7 @@ import { computeTotals } from '../../core/calc';
 import { rupeesInWords } from '../../core/number-to-words';
 import { paiseToRupeeString } from '../../core/money';
 import type { Totals } from '../../core/types';
-import { emptyEditableItem, reconcileHsnRates, toCreditNote } from '../../core/editable';
+import { emptyEditableItem, emptyEditableNote, reconcileHsnRates, toCreditNote } from '../../core/editable';
 import { DraftStore } from '../../data/draft-store';
 import { SettingsStore } from '../../data/settings-store';
 
@@ -39,6 +39,12 @@ export class Editor {
         this.model.update((note) => ({ ...note, hsnRates: reconciled }));
       }
     });
+  }
+
+  reset(): void {
+    if (window.confirm('Clear this note and start fresh?')) {
+      this.model.set(emptyEditableNote());
+    }
   }
 
   addItem(): void {

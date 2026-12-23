@@ -77,6 +77,24 @@ describe('Editor', () => {
     expect(component.model().hsnRates.find((rate) => rate.hsn === '1001')?.cgstRatePct).toBe(9);
   });
 
+  it('resets the draft to a blank note after confirmation', () => {
+    const fixture = TestBed.createComponent(Editor);
+    const component = fixture.componentInstance;
+    component.model.update((note) => ({
+      ...note,
+      buyer: { ...note.buyer, name: 'Someone' },
+      items: [{ ...emptyEditableItem() }, { ...emptyEditableItem() }],
+    }));
+
+    const originalConfirm = window.confirm;
+    window.confirm = () => true;
+    component.reset();
+    window.confirm = originalConfirm;
+
+    expect(component.model().buyer.name).toBe('');
+    expect(component.model().items).toHaveLength(1);
+  });
+
   it('adds and removes line items', () => {
     const fixture = TestBed.createComponent(Editor);
     const component = fixture.componentInstance;

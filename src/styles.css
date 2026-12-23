@@ -60,6 +60,18 @@ body {
   margin-top: 0;
 }
 
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reset-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
 label {
   display: block;
   margin-bottom: 10px;
