@@ -1,8 +1,12 @@
-import { lineAmountPaise, subtotalPaise } from './calc';
-import type { LineItem } from './types';
+import { lineAmountPaise, subtotalPaise, isInterState } from './calc';
+import type { LineItem, Party } from './types';
 
 function makeItem(over: Partial<LineItem>): LineItem {
   return { description: '', hsn: '', gstRatePct: 0, qty: 0, unit: '', ratePaise: 0, discountPct: 0, ...over };
+}
+
+function makeParty(stateCode: string): Party {
+  return { name: '', address: [], gstin: '', state: '', stateCode };
 }
 
 describe('lineAmountPaise', () => {
@@ -24,5 +28,19 @@ describe('subtotalPaise', () => {
 
   it('is zero for no items', () => {
     expect(subtotalPaise([])).toBe(0);
+  });
+});
+
+describe('isInterState', () => {
+  it('is false when seller and buyer share a state code', () => {
+    expect(isInterState(makeParty('27'), makeParty('27'))).toBe(false);
+  });
+
+  it('is true when state codes differ', () => {
+    expect(isInterState(makeParty('27'), makeParty('29'))).toBe(true);
+  });
+
+  it('ignores surrounding whitespace', () => {
+    expect(isInterState(makeParty(' 27 '), makeParty('27'))).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import type { LineItem } from './types';
+import type { LineItem, Party } from './types';
 import type { Paise } from './money';
 
 export function lineAmountPaise(item: LineItem): Paise {
@@ -9,4 +9,8 @@ export function lineAmountPaise(item: LineItem): Paise {
 
 export function subtotalPaise(items: readonly LineItem[]): Paise {
   return items.reduce((sum, item) => sum + lineAmountPaise(item), 0);
+}
+
+export function isInterState(seller: Party, buyer: Party): boolean {
+  return seller.stateCode.trim() !== buyer.stateCode.trim();
 }
