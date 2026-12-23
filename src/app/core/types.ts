@@ -50,7 +50,6 @@ export interface TaxLine {
   taxablePaise: Paise;
   cgstPaise: Paise;
   sgstPaise: Paise;
-  igstPaise: Paise;
 }
 
 export interface HsnSummaryRow {
@@ -59,7 +58,6 @@ export interface HsnSummaryRow {
   taxablePaise: Paise;
   cgstPaise: Paise;
   sgstPaise: Paise;
-  igstPaise: Paise;
   totalTaxPaise: Paise;
 }
 

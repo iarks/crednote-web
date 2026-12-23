@@ -62,7 +62,7 @@ The point is the reps, not the business: signal forms, computed/derived signals,
 1. **Two views.** A mobile-first **form view** (the editor) and an **A4 note view** (the print target). The user fills the form, previews the note, and prints from the note view.
 2. **Derive everything computable** as `computed` signals off the form model: per-line amount (`qty × rate − discount`), subtotal, tax lines (grouped per rate slab), round-off, gross total, HSN tax summary, and amount-in-words. No derived value is a form input.
 3. **GST rate per line item (= its HSN's rate).** Each item carries a `gstRate%` next to its HSN. The HSN summary and tax totals are derived by grouping items by HSN, which naturally handles mixed rate slabs.
-4. **Tax split by state.** When `seller.stateCode === buyer.stateCode` → **CGST + SGST** (rate/2 each); otherwise → **IGST** (full rate). (The old app only did CGST/SGST; we add the IGST branch because it is correct GST and good derived-logic practice.)
+4. **Tax is CGST + SGST** (rate/2 each), always — matching the original Android app. (An inter-state → IGST branch was built and then **removed at the user's request** to match the original; state-code / place-of-supply logic is out of scope.)
 5. **Signatory / declaration block.** Static boilerplate — "for &lt;Company&gt;" and "Authorised Signatory" — plus one editable declaration line. No image signature.
 6. **Persist company + settings** in `localStorage`, surfaced in a **Settings view**:
    - Company (seller): name, address, GSTIN, state, state code.
@@ -79,7 +79,7 @@ CreditNote
   buyer:    name, address[], gstin, state, stateCode
   items[]:  description, hsn, gstRate%, qty, unit, rate(price), discountPct   → amount (derived)
   optional: buyerOrderNo, buyerOrderDate, termsOfDelivery, declaration, + collapsed ref fields
-  derived:  subtotal, taxLines (CGST/SGST | IGST, grouped per rate slab),
+  derived:  subtotal, taxLines (CGST/SGST, grouped per rate slab),
             roundOff, grossTotal, grossTotalInWords, hsnSummary[]
 ```
 

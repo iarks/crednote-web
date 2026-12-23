@@ -83,12 +83,6 @@
             <td class="num">{{ money(line.sgstPaise) }}</td>
           </tr>
         }
-        @if (line.igstPaise) {
-          <tr>
-            <td colspan="7" class="total-label">IGST @ {{ line.ratePct }}%</td>
-            <td class="num">{{ money(line.igstPaise) }}</td>
-          </tr>
-        }
       }
       <tr>
         <td colspan="7" class="total-label">Round Off</td>
@@ -111,7 +105,6 @@
           <th class="num">Taxable</th>
           <th class="num hsn-cgst-head">CGST</th>
           <th class="num hsn-sgst-head">SGST</th>
-          <th class="num hsn-igst-head">IGST</th>
           <th class="num">Total Tax</th>
         </tr>
       </thead>
@@ -122,7 +115,6 @@
             <td class="num">{{ money(row.taxablePaise) }}</td>
             <td class="num hsn-cgst">{{ money(row.cgstPaise) }}</td>
             <td class="num hsn-sgst">{{ money(row.sgstPaise) }}</td>
-            <td class="num hsn-igst">{{ money(row.igstPaise) }}</td>
             <td class="num">{{ money(row.totalTaxPaise) }}</td>
           </tr>
         }

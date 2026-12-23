@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { DraftStore } from '../../data/draft-store';
 import { SettingsStore } from '../../data/settings-store';
-import { buildHsnSummary, computeTotals, isInterState, lineAmountPaise } from '../../core/calc';
+import { buildHsnSummary, computeTotals, lineAmountPaise } from '../../core/calc';
 import { rupeesInWords } from '../../core/number-to-words';
 import { paiseToRupeeString, type Paise } from '../../core/money';
 import { toCreditNote } from '../../core/editable';
@@ -19,10 +19,7 @@ export class Note {
   readonly note = computed(() => toCreditNote(this.draft.note()));
   readonly showHsn = this.settings.showHsn;
   readonly totals = computed<Totals>(() => computeTotals(this.note(), rupeesInWords));
-  readonly interState = computed(() => isInterState(this.note().seller, this.note().buyer));
-  readonly hsnSummary = computed<HsnSummaryRow[]>(() =>
-    buildHsnSummary(this.note().items, this.interState()),
-  );
+  readonly hsnSummary = computed<HsnSummaryRow[]>(() => buildHsnSummary(this.note().items));
 
   money(paise: Paise): string {
     return paiseToRupeeString(paise);

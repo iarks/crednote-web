@@ -13,7 +13,7 @@ function baseMeta() {
   };
 }
 
-function interStateNote(): EditableNote {
+function sampleNote(): EditableNote {
   return {
     meta: baseMeta(),
     seller: { name: 'Seller Co', address: 'Pune', gstin: '', state: 'Maharashtra', stateCode: '27' },
@@ -43,20 +43,20 @@ function setShowHsn(value: boolean): void {
 describe('Note', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows a single IGST figure for an inter-state note', () => {
+  it('shows CGST and SGST in the HSN summary', () => {
     setShowHsn(true);
-    TestBed.inject(DraftStore).note.set(interStateNote());
+    TestBed.inject(DraftStore).note.set(sampleNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     const summary = (fixture.nativeElement as HTMLElement).querySelector('.hsn-summary');
     expect(summary).not.toBeNull();
-    expect(summary?.querySelector('.hsn-igst')?.textContent).toContain('18.00');
-    expect(summary?.querySelector('.hsn-cgst')?.textContent).toContain('0.00');
+    expect(summary?.querySelector('.hsn-cgst')?.textContent).toContain('9.00');
+    expect(summary?.querySelector('.hsn-sgst')?.textContent).toContain('9.00');
   });
 
   it('hides the HSN summary when the toggle is off', () => {
     setShowHsn(false);
-    TestBed.inject(DraftStore).note.set(interStateNote());
+    TestBed.inject(DraftStore).note.set(sampleNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('.hsn-summary')).toBeNull();
@@ -74,7 +74,7 @@ describe('Note', () => {
 
   it('renders the invoice details section', () => {
     setShowHsn(true);
-    const note = interStateNote();
+    const note = sampleNote();
     note.meta.modeOfPayment = 'NEFT';
     note.meta.deliveryNote = 'DN-55';
     TestBed.inject(DraftStore).note.set(note);
@@ -88,7 +88,7 @@ describe('Note', () => {
 
   it('renders the seller and buyer names', () => {
     setShowHsn(true);
-    TestBed.inject(DraftStore).note.set(interStateNote());
+    TestBed.inject(DraftStore).note.set(sampleNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
