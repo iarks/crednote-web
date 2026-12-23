@@ -12,7 +12,7 @@ function makeNote(over: Partial<CreditNote>): CreditNote {
       number: '', date: '', reason: '', originalInvoiceNo: '', originalInvoiceDate: '',
       deliveryNote: '', modeOfPayment: '', suppliersRef: '', otherRef: '',
       buyerOrderNo: '', buyerOrderDate: '', dispatchDocNo: '', deliveryNoteDate: '',
-      dispatchThrough: '', destination: '', termsOfDelivery: '', declaration: '',
+      dispatchThrough: '', destination: '', termsOfDelivery: '', declaration: '', footerNote: '',
     },
     seller: { name: '', address: '', gstin: '', state: '', stateCode: '' },
     buyer: { name: '', address: '', gstin: '', state: '', stateCode: '' },

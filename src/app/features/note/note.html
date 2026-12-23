@@ -148,5 +148,7 @@
     </div>
   </div>
 
-  <p class="computer-generated">This is a computer generated credit note.</p>
+  @if (note().meta.footerNote) {
+    <p class="computer-generated">{{ note().meta.footerNote }}</p>
+  }
 </article>

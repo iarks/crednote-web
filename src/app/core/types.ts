@@ -41,6 +41,7 @@ export interface CreditNoteMeta {
   destination: string;
   termsOfDelivery: string;
   declaration: string;
+  footerNote: string;
 }
 
 export interface CreditNote {

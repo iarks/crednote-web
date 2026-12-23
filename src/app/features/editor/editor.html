@@ -223,6 +223,10 @@
       Declaration
       <textarea rows="2" [formField]="editForm.meta.declaration"></textarea>
     </label>
+    <label>
+      Footer note
+      <input type="text" [formField]="editForm.meta.footerNote" />
+    </label>
   </details>
 
   <p class="gross-total">Gross total: ₹{{ grossTotalText() }}</p>

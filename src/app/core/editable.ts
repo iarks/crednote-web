@@ -76,6 +76,7 @@ export function emptyMeta(): CreditNoteMeta {
     termsOfDelivery: '',
     declaration:
       'We declare that this credit note shows the actual amount credited and that all particulars are true and correct.',
+    footerNote: 'This is a computer generated credit note.',
   };
 }
 

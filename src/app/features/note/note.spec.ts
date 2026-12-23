@@ -9,7 +9,7 @@ function baseMeta() {
     number: 'CN-1', date: '2026-12-23', reason: 'Return', originalInvoiceNo: 'INV-9',
     originalInvoiceDate: '2026-12-01', deliveryNote: '', modeOfPayment: '', suppliersRef: '',
     otherRef: '', buyerOrderNo: '', buyerOrderDate: '', dispatchDocNo: '', deliveryNoteDate: '',
-    dispatchThrough: '', destination: '', termsOfDelivery: '', declaration: 'Declared correct.',
+    dispatchThrough: '', destination: '', termsOfDelivery: '', declaration: 'Declared correct.', footerNote: 'This is a computer generated credit note.',
   };
 }
 
@@ -104,6 +104,17 @@ describe('Note', () => {
     expect(text).toContain('Mode of Payment');
     expect(text).toContain('NEFT');
     expect(text).toContain('DN-55');
+  });
+
+  it('renders a custom footer note', () => {
+    setShowHsn(true);
+    const note = sampleNote();
+    note.meta.footerNote = 'This is a computer generated credit invoice.';
+    TestBed.inject(DraftStore).note.set(note);
+    const fixture = TestBed.createComponent(Note);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('computer generated credit invoice');
   });
 
   it('renders the seller and buyer names', () => {
