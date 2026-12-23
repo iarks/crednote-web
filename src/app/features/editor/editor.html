@@ -1,0 +1,138 @@
+<section class="editor">
+  <h2>New credit note</h2>
+
+  <fieldset>
+    <legend>Credit note</legend>
+    <label>
+      Number
+      <input type="text" [formField]="editForm.meta.number" />
+    </label>
+    @if (editForm.meta.number().touched() && editForm.meta.number().invalid()) {
+      <p class="error">{{ editForm.meta.number().errors()[0].message }}</p>
+    }
+    <label>
+      Date
+      <input type="date" [formField]="editForm.meta.date" />
+    </label>
+    <label>
+      Reason
+      <input type="text" [formField]="editForm.meta.reason" />
+    </label>
+    <label>
+      Original invoice no
+      <input type="text" [formField]="editForm.meta.originalInvoiceNo" />
+    </label>
+    <label>
+      Original invoice date
+      <input type="date" [formField]="editForm.meta.originalInvoiceDate" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Buyer</legend>
+    <label>
+      Name
+      <input type="text" [formField]="editForm.buyer.name" />
+    </label>
+    <label>
+      Address
+      <textarea rows="2" [formField]="editForm.buyer.address"></textarea>
+    </label>
+    <label>
+      GSTIN
+      <input type="text" [formField]="editForm.buyer.gstin" />
+    </label>
+    <label>
+      State
+      <input type="text" [formField]="editForm.buyer.state" />
+    </label>
+    <label>
+      State code
+      <input type="text" inputmode="numeric" [formField]="editForm.buyer.stateCode" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Seller</legend>
+    <label>
+      Name
+      <input type="text" [formField]="editForm.seller.name" />
+    </label>
+    <label>
+      Address
+      <textarea rows="2" [formField]="editForm.seller.address"></textarea>
+    </label>
+    <label>
+      GSTIN
+      <input type="text" [formField]="editForm.seller.gstin" />
+    </label>
+    <label>
+      State
+      <input type="text" [formField]="editForm.seller.state" />
+    </label>
+    <label>
+      State code
+      <input type="text" inputmode="numeric" [formField]="editForm.seller.stateCode" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Items</legend>
+    @for (item of model().items; track $index; let i = $index) {
+      <div class="line-item">
+        <label>
+          Description
+          <input type="text" [formField]="editForm.items[i].description" />
+        </label>
+        <label>
+          HSN
+          <input type="text" [formField]="editForm.items[i].hsn" />
+        </label>
+        <label>
+          GST %
+          <input type="number" [formField]="editForm.items[i].gstRatePct" />
+        </label>
+        <label>
+          Qty
+          <input type="number" [formField]="editForm.items[i].qty" />
+        </label>
+        <label>
+          Unit
+          <input type="text" [formField]="editForm.items[i].unit" />
+        </label>
+        <label>
+          Rate ₹
+          <input type="number" [formField]="editForm.items[i].rate" />
+        </label>
+        <label>
+          Disc %
+          <input type="number" [formField]="editForm.items[i].discountPct" />
+        </label>
+        <button type="button" (click)="removeItem(i)">Remove item</button>
+      </div>
+    }
+    <button type="button" (click)="addItem()">Add item</button>
+  </fieldset>
+
+  <details>
+    <summary>More details</summary>
+    <label>
+      Buyer order no
+      <input type="text" [formField]="editForm.meta.buyerOrderNo" />
+    </label>
+    <label>
+      Buyer order date
+      <input type="date" [formField]="editForm.meta.buyerOrderDate" />
+    </label>
+    <label>
+      Terms of delivery
+      <input type="text" [formField]="editForm.meta.termsOfDelivery" />
+    </label>
+    <label>
+      Declaration
+      <textarea rows="2" [formField]="editForm.meta.declaration"></textarea>
+    </label>
+  </details>
+
+  <p class="gross-total">Gross total: ₹{{ grossTotalText() }}</p>
+</section>
