@@ -19,6 +19,7 @@ function makeNote(over: Partial<CreditNote>): CreditNote {
     items: [],
     hsnRates: [],
     roundOffPaise: null,
+    grossInWordsOverride: '',
     ...over,
   };
 }
@@ -119,5 +120,13 @@ describe('computeTotals', () => {
       hsnRates: [{ hsn: '1001', cgstRatePct: 9, sgstRatePct: 9 }],
     });
     expect(computeTotals(note, words).grossInWords).toBe('#118000');
+  });
+
+  it('uses an explicit amount-in-words override when provided', () => {
+    const note = makeNote({
+      items: [makeItem({ hsn: '1001', qty: 1, ratePaise: 100000 })],
+      grossInWordsOverride: 'One Lakh Eighteen Thousand Rupees Only',
+    });
+    expect(computeTotals(note, words).grossInWords).toBe('One Lakh Eighteen Thousand Rupees Only');
   });
 });

@@ -3,9 +3,19 @@ import { Editor } from './editor';
 import { paiseToRupeeString } from '../../core/money';
 import { emptyEditableItem } from '../../core/editable';
 import { SettingsStore } from '../../data/settings-store';
+import { EditorUiStore } from '../../data/editor-ui-store';
 
 describe('Editor', () => {
   beforeEach(() => localStorage.clear());
+
+  it('remembers a collapsed section across editor recreation', () => {
+    TestBed.inject(EditorUiStore).setOpen('buyer', false);
+    const fixture = TestBed.createComponent(Editor);
+    fixture.detectChanges();
+    const sections = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('details.section'));
+    const buyer = sections.find((d) => d.querySelector('summary')?.textContent?.includes('Buyer'));
+    expect((buyer as HTMLDetailsElement).open).toBe(false);
+  });
 
   it('fills the buyer from a saved company', () => {
     TestBed.inject(SettingsStore).save({
@@ -33,6 +43,7 @@ describe('Editor', () => {
       ],
       hsnRates: [{ hsn: '1001', cgstRatePct: 9, sgstRatePct: 9 }],
       roundOffOverride: null,
+      inWordsOverride: '',
     });
     expect(component.totals().grossTotalPaise).toBe(23600);
     expect(component.grossTotalText()).toBe(paiseToRupeeString(23600));

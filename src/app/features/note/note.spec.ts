@@ -21,6 +21,7 @@ function sampleNote(): EditableNote {
     items: [{ description: 'Widget', hsn: '1001', qty: 1, unit: 'nos', rate: 100, discountPct: 0 }],
     hsnRates: [{ hsn: '1001', cgstRatePct: 9, sgstRatePct: 9 }],
     roundOffOverride: null,
+    inWordsOverride: '',
   };
 }
 
@@ -38,6 +39,7 @@ function twoHsnNote(): EditableNote {
       { hsn: '1002', cgstRatePct: 9, sgstRatePct: 9 },
     ],
     roundOffOverride: null,
+    inWordsOverride: '',
   };
 }
 

@@ -7,6 +7,7 @@ import type { Totals } from '../../core/types';
 import { emptyEditableItem, emptyEditableNote, reconcileHsnRates, toCreditNote } from '../../core/editable';
 import { DraftStore } from '../../data/draft-store';
 import { SettingsStore } from '../../data/settings-store';
+import { EditorUiStore, type SectionKey } from '../../data/editor-ui-store';
 
 @Component({
   selector: 'app-editor',
@@ -16,9 +17,11 @@ import { SettingsStore } from '../../data/settings-store';
 export class Editor {
   private readonly draft = inject(DraftStore);
   private readonly settings = inject(SettingsStore);
+  private readonly ui = inject(EditorUiStore);
 
   readonly model = this.draft.note;
   readonly companies = this.settings.companies;
+  readonly openSections = this.ui.openSections;
 
   readonly editForm = form(this.model, (path) => {
     required(path.meta.number, { message: 'Credit note number is required' });
@@ -45,6 +48,10 @@ export class Editor {
     if (window.confirm('Clear this note and start fresh?')) {
       this.model.set(emptyEditableNote());
     }
+  }
+
+  toggleSection(key: SectionKey, event: Event): void {
+    this.ui.setOpen(key, (event.target as HTMLDetailsElement).open);
   }
 
   addItem(): void {

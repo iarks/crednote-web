@@ -50,6 +50,7 @@ export interface CreditNote {
   items: LineItem[];
   hsnRates: HsnRate[];
   roundOffPaise: Paise | null;
+  grossInWordsOverride: string;
 }
 
 export interface HsnSummaryRow {

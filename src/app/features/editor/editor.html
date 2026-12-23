@@ -4,7 +4,7 @@
     <button type="button" class="reset-btn" (click)="reset()">Reset</button>
   </div>
 
-  <details class="section" open>
+  <details class="section" [open]="openSections().creditNote" (toggle)="toggleSection('creditNote', $event)">
     <summary>Credit note</summary>
     <label>
       Number
@@ -31,7 +31,7 @@
     </label>
   </details>
 
-  <details class="section" open>
+  <details class="section" [open]="openSections().buyer" (toggle)="toggleSection('buyer', $event)">
     <summary>Buyer</summary>
     @if (companies().length) {
       <label>
@@ -66,7 +66,7 @@
     </label>
   </details>
 
-  <details class="section" open>
+  <details class="section" [open]="openSections().seller" (toggle)="toggleSection('seller', $event)">
     <summary>Seller</summary>
     @if (companies().length) {
       <label>
@@ -101,7 +101,7 @@
     </label>
   </details>
 
-  <details class="section" open>
+  <details class="section" [open]="openSections().items" (toggle)="toggleSection('items', $event)">
     <summary>Items</summary>
     @for (item of model().items; track $index; let i = $index) {
       <div class="line-item">
@@ -138,7 +138,7 @@
     <button type="button" class="add-item" (click)="addItem()">+ Add item</button>
   </details>
 
-  <details class="section" open>
+  <details class="section" [open]="openSections().hsnRates" (toggle)="toggleSection('hsnRates', $event)">
     <summary>HSN tax rates</summary>
     <p class="hint">A row appears for each HSN used in your items — just fill its CGST and SGST rate.</p>
     @for (rate of model().hsnRates; track $index; let i = $index) {
@@ -161,15 +161,19 @@
     }
   </details>
 
-  <details class="section" open>
-    <summary>Round off</summary>
+  <details class="section" [open]="openSections().roundOff" (toggle)="toggleSection('roundOff', $event)">
+    <summary>Round off &amp; amount in words</summary>
     <label>
       Round off ₹ (leave blank for automatic)
       <input type="number" step="0.01" [formField]="editForm.roundOffOverride" />
     </label>
+    <label>
+      Amount in words (leave blank for automatic)
+      <textarea rows="2" [formField]="editForm.inWordsOverride"></textarea>
+    </label>
   </details>
 
-  <details class="section">
+  <details class="section" [open]="openSections().moreDetails" (toggle)="toggleSection('moreDetails', $event)">
     <summary>More details</summary>
     <label>
       Delivery note

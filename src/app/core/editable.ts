@@ -23,6 +23,7 @@ export interface EditableNote {
   items: EditableLineItem[];
   hsnRates: EditableHsnRate[];
   roundOffOverride: number | null;
+  inWordsOverride: string;
 }
 
 export function emptyParty(): Party {
@@ -86,6 +87,7 @@ export function emptyEditableNote(): EditableNote {
     items: [emptyEditableItem()],
     hsnRates: [],
     roundOffOverride: null,
+    inWordsOverride: '',
   };
 }
 
@@ -108,5 +110,6 @@ export function toCreditNote(note: EditableNote): CreditNote {
       sgstRatePct: rate.sgstRatePct ?? 0,
     })),
     roundOffPaise: note.roundOffOverride === null ? null : rupeesToPaise(note.roundOffOverride),
+    grossInWordsOverride: note.inWordsOverride,
   };
 }

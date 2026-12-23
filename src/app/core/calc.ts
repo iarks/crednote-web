@@ -38,12 +38,15 @@ export function computeTotals(note: CreditNote, inWords: (p: Paise) => string): 
   const preRound = subtotal + cgstPaise + sgstPaise;
   const roundOffPaise = note.roundOffPaise ?? roundPaiseToRupee(preRound) - preRound;
   const grossTotalPaise = preRound + roundOffPaise;
+  const grossInWords = note.grossInWordsOverride.trim()
+    ? note.grossInWordsOverride
+    : inWords(grossTotalPaise);
   return {
     subtotalPaise: subtotal,
     cgstPaise,
     sgstPaise,
     roundOffPaise,
     grossTotalPaise,
-    grossInWords: inWords(grossTotalPaise),
+    grossInWords,
   };
 }
