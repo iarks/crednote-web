@@ -1,32 +1,42 @@
 <article class="credit-note">
   <h1 class="title">CREDIT NOTE</h1>
 
-  <div class="parties">
-    <div class="party">
-      <strong>{{ note().seller.name }}</strong>
-      <p class="address">{{ note().seller.address }}</p>
-      <p>GSTIN: {{ note().seller.gstin }}</p>
-      <p>State: {{ note().seller.state }} &nbsp; Code: {{ note().seller.stateCode }}</p>
+  <div class="top">
+    <div class="left">
+      <div class="party seller">
+        <span class="caption">Seller</span>
+        <strong>{{ note().seller.name }}</strong>
+        <p class="address">{{ note().seller.address }}</p>
+        <p>GSTIN: {{ note().seller.gstin }}</p>
+        <p>State: {{ note().seller.state }} &nbsp; Code: {{ note().seller.stateCode }}</p>
+      </div>
+      <div class="party buyer">
+        <span class="caption">Buyer</span>
+        <strong>{{ note().buyer.name }}</strong>
+        <p class="address">{{ note().buyer.address }}</p>
+        <p>GSTIN: {{ note().buyer.gstin }}</p>
+        <p>State: {{ note().buyer.state }} &nbsp; Code: {{ note().buyer.stateCode }}</p>
+      </div>
     </div>
-    <div class="party">
-      <span class="label">Buyer</span>
-      <strong>{{ note().buyer.name }}</strong>
-      <p class="address">{{ note().buyer.address }}</p>
-      <p>GSTIN: {{ note().buyer.gstin }}</p>
-      <p>State: {{ note().buyer.state }} &nbsp; Code: {{ note().buyer.stateCode }}</p>
-    </div>
-    <div class="meta">
-      <p>Credit Note No: {{ note().meta.number }}</p>
-      <p>Date: {{ note().meta.date }}</p>
-      <p>Against Invoice: {{ note().meta.originalInvoiceNo }}</p>
-      <p>Invoice Date: {{ note().meta.originalInvoiceDate }}</p>
-      <p>Reason: {{ note().meta.reason }}</p>
-      @if (note().meta.buyerOrderNo) {
-        <p>Buyer Order No: {{ note().meta.buyerOrderNo }}</p>
-      }
-      @if (note().meta.termsOfDelivery) {
-        <p>Terms of Delivery: {{ note().meta.termsOfDelivery }}</p>
-      }
+    <div class="invoice-details">
+      <div class="grid">
+        <div class="cell"><span class="k">Credit Note No</span><span class="v">{{ note().meta.number }}</span></div>
+        <div class="cell"><span class="k">Dated</span><span class="v">{{ note().meta.date }}</span></div>
+        <div class="cell"><span class="k">Against Invoice</span><span class="v">{{ note().meta.originalInvoiceNo }}</span></div>
+        <div class="cell"><span class="k">Invoice Date</span><span class="v">{{ note().meta.originalInvoiceDate }}</span></div>
+        <div class="cell"><span class="k">Delivery Note</span><span class="v">{{ note().meta.deliveryNote }}</span></div>
+        <div class="cell"><span class="k">Mode of Payment</span><span class="v">{{ note().meta.modeOfPayment }}</span></div>
+        <div class="cell"><span class="k">Supplier's Ref</span><span class="v">{{ note().meta.suppliersRef }}</span></div>
+        <div class="cell"><span class="k">Other Ref</span><span class="v">{{ note().meta.otherRef }}</span></div>
+        <div class="cell"><span class="k">Buyer's Order No</span><span class="v">{{ note().meta.buyerOrderNo }}</span></div>
+        <div class="cell"><span class="k">Dated</span><span class="v">{{ note().meta.buyerOrderDate }}</span></div>
+        <div class="cell"><span class="k">Dispatch Doc No</span><span class="v">{{ note().meta.dispatchDocNo }}</span></div>
+        <div class="cell"><span class="k">Delivery Note Date</span><span class="v">{{ note().meta.deliveryNoteDate }}</span></div>
+        <div class="cell"><span class="k">Dispatch Through</span><span class="v">{{ note().meta.dispatchThrough }}</span></div>
+        <div class="cell"><span class="k">Destination</span><span class="v">{{ note().meta.destination }}</span></div>
+      </div>
+      <div class="terms"><span class="k">Terms of Delivery:</span> {{ note().meta.termsOfDelivery }}</div>
+      <div class="terms"><span class="k">Reason:</span> {{ note().meta.reason }}</div>
     </div>
   </div>
 
@@ -59,33 +69,33 @@
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="7" class="label">Total Goods Amount</td>
+        <td colspan="7" class="total-label">Total Goods Amount</td>
         <td class="num">{{ money(totals().subtotalPaise) }}</td>
       </tr>
       @for (line of totals().taxLines; track line.ratePct) {
         @if (line.cgstPaise) {
           <tr>
-            <td colspan="7" class="label">CGST @ {{ line.ratePct / 2 }}%</td>
+            <td colspan="7" class="total-label">CGST @ {{ line.ratePct / 2 }}%</td>
             <td class="num">{{ money(line.cgstPaise) }}</td>
           </tr>
           <tr>
-            <td colspan="7" class="label">SGST @ {{ line.ratePct / 2 }}%</td>
+            <td colspan="7" class="total-label">SGST @ {{ line.ratePct / 2 }}%</td>
             <td class="num">{{ money(line.sgstPaise) }}</td>
           </tr>
         }
         @if (line.igstPaise) {
           <tr>
-            <td colspan="7" class="label">IGST @ {{ line.ratePct }}%</td>
+            <td colspan="7" class="total-label">IGST @ {{ line.ratePct }}%</td>
             <td class="num">{{ money(line.igstPaise) }}</td>
           </tr>
         }
       }
       <tr>
-        <td colspan="7" class="label">Round Off</td>
+        <td colspan="7" class="total-label">Round Off</td>
         <td class="num">{{ money(totals().roundOffPaise) }}</td>
       </tr>
       <tr class="grand">
-        <td colspan="7" class="label">Gross Total</td>
+        <td colspan="7" class="total-label">Gross Total</td>
         <td class="num">{{ money(totals().grossTotalPaise) }}</td>
       </tr>
     </tfoot>

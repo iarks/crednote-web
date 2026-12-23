@@ -117,12 +117,44 @@
   <details>
     <summary>More details</summary>
     <label>
+      Delivery note
+      <input type="text" [formField]="editForm.meta.deliveryNote" />
+    </label>
+    <label>
+      Mode of payment
+      <input type="text" [formField]="editForm.meta.modeOfPayment" />
+    </label>
+    <label>
+      Supplier's ref
+      <input type="text" [formField]="editForm.meta.suppliersRef" />
+    </label>
+    <label>
+      Other ref
+      <input type="text" [formField]="editForm.meta.otherRef" />
+    </label>
+    <label>
       Buyer order no
       <input type="text" [formField]="editForm.meta.buyerOrderNo" />
     </label>
     <label>
       Buyer order date
       <input type="date" [formField]="editForm.meta.buyerOrderDate" />
+    </label>
+    <label>
+      Dispatch doc no
+      <input type="text" [formField]="editForm.meta.dispatchDocNo" />
+    </label>
+    <label>
+      Delivery note date
+      <input type="date" [formField]="editForm.meta.deliveryNoteDate" />
+    </label>
+    <label>
+      Dispatch through
+      <input type="text" [formField]="editForm.meta.dispatchThrough" />
+    </label>
+    <label>
+      Destination
+      <input type="text" [formField]="editForm.meta.destination" />
     </label>
     <label>
       Terms of delivery

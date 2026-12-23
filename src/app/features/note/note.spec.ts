@@ -7,8 +7,9 @@ import { emptyParty, type EditableNote } from '../../core/editable';
 function baseMeta() {
   return {
     number: 'CN-1', date: '2026-12-23', reason: 'Return', originalInvoiceNo: 'INV-9',
-    originalInvoiceDate: '2026-12-01', buyerOrderNo: '', buyerOrderDate: '', termsOfDelivery: '',
-    declaration: 'Declared correct.',
+    originalInvoiceDate: '2026-12-01', deliveryNote: '', modeOfPayment: '', suppliersRef: '',
+    otherRef: '', buyerOrderNo: '', buyerOrderDate: '', dispatchDocNo: '', deliveryNoteDate: '',
+    dispatchThrough: '', destination: '', termsOfDelivery: '', declaration: 'Declared correct.',
   };
 }
 
@@ -69,6 +70,20 @@ describe('Note', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('CGST @ 2.5%');
     expect(text).toContain('CGST @ 9%');
+  });
+
+  it('renders the invoice details section', () => {
+    setShowHsn(true);
+    const note = interStateNote();
+    note.meta.modeOfPayment = 'NEFT';
+    note.meta.deliveryNote = 'DN-55';
+    TestBed.inject(DraftStore).note.set(note);
+    const fixture = TestBed.createComponent(Note);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Mode of Payment');
+    expect(text).toContain('NEFT');
+    expect(text).toContain('DN-55');
   });
 
   it('renders the seller and buyer names', () => {

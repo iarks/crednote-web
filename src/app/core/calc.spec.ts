@@ -14,7 +14,9 @@ function makeNote(items: LineItem[], buyerStateCode = '27'): CreditNote {
   return {
     meta: {
       number: '', date: '', reason: '', originalInvoiceNo: '', originalInvoiceDate: '',
-      buyerOrderNo: '', buyerOrderDate: '', termsOfDelivery: '', declaration: '',
+      deliveryNote: '', modeOfPayment: '', suppliersRef: '', otherRef: '',
+      buyerOrderNo: '', buyerOrderDate: '', dispatchDocNo: '', deliveryNoteDate: '',
+      dispatchThrough: '', destination: '', termsOfDelivery: '', declaration: '',
     },
     seller: makeParty('27'),
     buyer: makeParty(buyerStateCode),

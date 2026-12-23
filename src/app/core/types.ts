@@ -24,8 +24,16 @@ export interface CreditNoteMeta {
   reason: string;
   originalInvoiceNo: string;
   originalInvoiceDate: string;
+  deliveryNote: string;
+  modeOfPayment: string;
+  suppliersRef: string;
+  otherRef: string;
   buyerOrderNo: string;
   buyerOrderDate: string;
+  dispatchDocNo: string;
+  deliveryNoteDate: string;
+  dispatchThrough: string;
+  destination: string;
   termsOfDelivery: string;
   declaration: string;
 }
