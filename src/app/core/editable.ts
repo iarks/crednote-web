@@ -33,8 +33,26 @@ export function emptyEditableItem(): EditableLineItem {
   return { description: '', hsn: '', qty: 1, unit: '', rate: 0, discountPct: 0 };
 }
 
-export function emptyEditableHsnRate(): EditableHsnRate {
-  return { hsn: '', cgstRatePct: 0, sgstRatePct: 0 };
+export function emptyEditableHsnRate(hsn: string): EditableHsnRate {
+  return { hsn, cgstRatePct: null, sgstRatePct: null };
+}
+
+/**
+ * Keeps the HSN rate rows in step with the HSN codes used by the line items:
+ * a row is auto-added for each used HSN, rows the user has filled are preserved,
+ * and untouched rows for HSNs no longer used are dropped.
+ */
+export function reconcileHsnRates(
+  items: readonly EditableLineItem[],
+  current: readonly EditableHsnRate[],
+): EditableHsnRate[] {
+  const usedHsns = [...new Set(items.map((item) => item.hsn.trim()).filter((hsn) => hsn.length > 0))];
+  const hasRate = (rate: EditableHsnRate): boolean => rate.cgstRatePct !== null || rate.sgstRatePct !== null;
+
+  const kept = current.filter((rate) => usedHsns.includes(rate.hsn.trim()) || hasRate(rate));
+  const keptHsns = new Set(kept.map((rate) => rate.hsn.trim()));
+  const added = usedHsns.filter((hsn) => !keptHsns.has(hsn)).map((hsn) => emptyEditableHsnRate(hsn));
+  return [...kept, ...added];
 }
 
 export function emptyMeta(): CreditNoteMeta {
@@ -66,7 +84,7 @@ export function emptyEditableNote(): EditableNote {
     seller: emptyParty(),
     buyer: emptyParty(),
     items: [emptyEditableItem()],
-    hsnRates: [emptyEditableHsnRate()],
+    hsnRates: [],
     roundOffOverride: null,
   };
 }

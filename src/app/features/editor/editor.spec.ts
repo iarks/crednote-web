@@ -34,8 +34,21 @@ describe('Editor', () => {
     expect(second.componentInstance.model().items.length).toBe(expected);
   });
 
+  it('auto-adds an HSN rate row for each HSN used in items', () => {
+    const fixture = TestBed.createComponent(Editor);
+    const component = fixture.componentInstance;
+    component.model.update((note) => ({
+      ...note,
+      items: [{ ...emptyEditableItem(), hsn: '1001' }],
+    }));
+    fixture.detectChanges();
+    expect(component.model().hsnRates.some((rate) => rate.hsn === '1001')).toBe(true);
+  });
+
   it('writes a typed CGST rate from the HSN rate input into the model', async () => {
     const fixture = TestBed.createComponent(Editor);
+    const component = fixture.componentInstance;
+    component.model.update((note) => ({ ...note, items: [{ ...emptyEditableItem(), hsn: '1001' }] }));
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -47,7 +60,7 @@ describe('Editor', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.model().hsnRates[0].cgstRatePct).toBe(9);
+    expect(component.model().hsnRates.find((rate) => rate.hsn === '1001')?.cgstRatePct).toBe(9);
   });
 
   it('adds and removes line items', () => {
@@ -58,15 +71,5 @@ describe('Editor', () => {
     expect(component.model().items.length).toBe(start + 1);
     component.removeItem(0);
     expect(component.model().items.length).toBe(start);
-  });
-
-  it('adds and removes HSN rate rows', () => {
-    const fixture = TestBed.createComponent(Editor);
-    const component = fixture.componentInstance;
-    const start = component.model().hsnRates.length;
-    component.addHsnRate();
-    expect(component.model().hsnRates.length).toBe(start + 1);
-    component.removeHsnRate(0);
-    expect(component.model().hsnRates.length).toBe(start);
   });
 });

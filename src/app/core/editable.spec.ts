@@ -1,4 +1,5 @@
-import { toCreditNote, emptyEditableNote } from './editable';
+import { toCreditNote, emptyEditableNote, emptyEditableItem, reconcileHsnRates } from './editable';
+import type { EditableHsnRate } from './editable';
 
 describe('toCreditNote', () => {
   it('converts an item rate from rupees to paise', () => {
@@ -17,7 +18,7 @@ describe('toCreditNote', () => {
 
   it('maps HSN rates, defaulting nulls to zero', () => {
     const note = emptyEditableNote();
-    note.hsnRates[0] = { hsn: '1001', cgstRatePct: 9, sgstRatePct: null };
+    note.hsnRates = [{ hsn: '1001', cgstRatePct: 9, sgstRatePct: null }];
     const mapped = toCreditNote(note).hsnRates[0];
     expect(mapped.cgstRatePct).toBe(9);
     expect(mapped.sgstRatePct).toBe(0);
@@ -37,5 +38,33 @@ describe('toCreditNote', () => {
 describe('emptyEditableNote', () => {
   it('starts with a single blank line item', () => {
     expect(emptyEditableNote().items).toHaveLength(1);
+  });
+});
+
+describe('reconcileHsnRates', () => {
+  const item = (hsn: string) => ({ ...emptyEditableItem(), hsn });
+  const rate = (hsn: string, cgst: number | null, sgst: number | null): EditableHsnRate => ({
+    hsn, cgstRatePct: cgst, sgstRatePct: sgst,
+  });
+
+  it('adds a blank row for each distinct HSN used in items', () => {
+    const result = reconcileHsnRates([item('1001'), item('1001'), item('2002')], []);
+    expect(result.map((r) => r.hsn).sort()).toEqual(['1001', '2002']);
+    expect(result[0].cgstRatePct).toBeNull();
+  });
+
+  it('keeps a row the user has filled even if its HSN is no longer used', () => {
+    const result = reconcileHsnRates([item('2002')], [rate('1001', 9, 9)]);
+    expect(result.find((r) => r.hsn === '1001')).toBeDefined();
+    expect(result.find((r) => r.hsn === '2002')).toBeDefined();
+  });
+
+  it('drops an untouched row whose HSN is no longer used', () => {
+    const result = reconcileHsnRates([item('2002')], [rate('1001', null, null)]);
+    expect(result.find((r) => r.hsn === '1001')).toBeUndefined();
+  });
+
+  it('ignores blank item HSNs', () => {
+    expect(reconcileHsnRates([item('')], [])).toEqual([]);
   });
 });

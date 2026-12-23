@@ -1,10 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { applyEach, form, FormField, required } from '@angular/forms/signals';
 import { computeTotals } from '../../core/calc';
 import { rupeesInWords } from '../../core/number-to-words';
 import { paiseToRupeeString } from '../../core/money';
 import type { Totals } from '../../core/types';
-import { emptyEditableItem, emptyEditableHsnRate, toCreditNote } from '../../core/editable';
+import { emptyEditableItem, reconcileHsnRates, toCreditNote } from '../../core/editable';
 import { DraftStore } from '../../data/draft-store';
 
 @Component({
@@ -28,16 +28,22 @@ export class Editor {
   readonly totals = computed<Totals>(() => computeTotals(this.creditNote(), rupeesInWords));
   readonly grossTotalText = computed(() => paiseToRupeeString(this.totals().grossTotalPaise));
 
+  constructor() {
+    effect(() => {
+      const model = this.model();
+      const reconciled = reconcileHsnRates(model.items, model.hsnRates);
+      if (JSON.stringify(reconciled) !== JSON.stringify(model.hsnRates)) {
+        this.model.update((note) => ({ ...note, hsnRates: reconciled }));
+      }
+    });
+  }
+
   addItem(): void {
     this.model.update((note) => ({ ...note, items: [...note.items, emptyEditableItem()] }));
   }
 
   removeItem(index: number): void {
     this.model.update((note) => ({ ...note, items: note.items.filter((_, i) => i !== index) }));
-  }
-
-  addHsnRate(): void {
-    this.model.update((note) => ({ ...note, hsnRates: [...note.hsnRates, emptyEditableHsnRate()] }));
   }
 
   removeHsnRate(index: number): void {

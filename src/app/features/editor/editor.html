@@ -115,17 +115,13 @@
 
   <details class="section" open>
     <summary>HSN tax rates</summary>
-    <p class="hint">Set the CGST and SGST rate for each HSN code used above.</p>
+    <p class="hint">A row appears for each HSN used in your items — just fill its CGST and SGST rate.</p>
     @for (rate of model().hsnRates; track $index; let i = $index) {
       <div class="line-item">
         <div class="line-item-head">
-          <span class="line-item-no">HSN {{ i + 1 }}</span>
+          <span class="line-item-no">HSN {{ rate.hsn }}</span>
           <button type="button" class="remove-item" (click)="removeHsnRate(i)">✕ Remove</button>
         </div>
-        <label>
-          HSN code
-          <input type="text" [formField]="editForm.hsnRates[i].hsn" />
-        </label>
         <label>
           CGST %
           <input type="number" [formField]="editForm.hsnRates[i].cgstRatePct" />
@@ -135,8 +131,9 @@
           <input type="number" [formField]="editForm.hsnRates[i].sgstRatePct" />
         </label>
       </div>
+    } @empty {
+      <p class="hint">Add items with HSN codes above and they'll appear here.</p>
     }
-    <button type="button" class="add-item" (click)="addHsnRate()">+ Add HSN rate</button>
   </details>
 
   <details class="section" open>
