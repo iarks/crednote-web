@@ -2,9 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { Editor } from './editor';
 import { paiseToRupeeString } from '../../core/money';
 import { emptyEditableItem } from '../../core/editable';
+import { SettingsStore } from '../../data/settings-store';
 
 describe('Editor', () => {
   beforeEach(() => localStorage.clear());
+
+  it('fills the buyer from a saved company', () => {
+    TestBed.inject(SettingsStore).save({
+      companies: [{ name: 'Saved Co', address: 'Pune', gstin: 'G', state: 'MH', stateCode: '27' }],
+      showHsn: true,
+    });
+    const fixture = TestBed.createComponent(Editor);
+    const component = fixture.componentInstance;
+    const event = { target: { value: '0' } } as unknown as Event;
+    component.fillFrom('buyer', event);
+    expect(component.model().buyer.name).toBe('Saved Co');
+    expect(component.model().buyer.stateCode).toBe('27');
+  });
 
   it('computes the gross total from items and HSN rates', () => {
     const fixture = TestBed.createComponent(Editor);

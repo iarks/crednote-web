@@ -6,6 +6,7 @@ import { paiseToRupeeString } from '../../core/money';
 import type { Totals } from '../../core/types';
 import { emptyEditableItem, reconcileHsnRates, toCreditNote } from '../../core/editable';
 import { DraftStore } from '../../data/draft-store';
+import { SettingsStore } from '../../data/settings-store';
 
 @Component({
   selector: 'app-editor',
@@ -14,8 +15,10 @@ import { DraftStore } from '../../data/draft-store';
 })
 export class Editor {
   private readonly draft = inject(DraftStore);
+  private readonly settings = inject(SettingsStore);
 
   readonly model = this.draft.note;
+  readonly companies = this.settings.companies;
 
   readonly editForm = form(this.model, (path) => {
     required(path.meta.number, { message: 'Credit note number is required' });
@@ -44,6 +47,18 @@ export class Editor {
 
   removeItem(index: number): void {
     this.model.update((note) => ({ ...note, items: note.items.filter((_, i) => i !== index) }));
+  }
+
+  fillFrom(target: 'seller' | 'buyer', event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const company = this.companies()[Number(select.value)];
+    select.value = '';
+    if (!company) {
+      return;
+    }
+    this.model.update((note) =>
+      target === 'seller' ? { ...note, seller: { ...company } } : { ...note, buyer: { ...company } },
+    );
   }
 
   removeHsnRate(index: number): void {

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Note } from './note';
 import { DraftStore } from '../../data/draft-store';
 import { SettingsStore } from '../../data/settings-store';
-import { emptyParty, type EditableNote } from '../../core/editable';
+import type { EditableNote } from '../../core/editable';
 
 function baseMeta() {
   return {
@@ -42,7 +42,7 @@ function twoHsnNote(): EditableNote {
 }
 
 function setShowHsn(value: boolean): void {
-  TestBed.inject(SettingsStore).save({ company: emptyParty(), autofillCompany: false, showHsn: value });
+  TestBed.inject(SettingsStore).save({ companies: [], showHsn: value });
 }
 
 describe('Note', () => {

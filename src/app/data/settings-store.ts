@@ -4,8 +4,7 @@ import type { Party } from '../core/types';
 const STORAGE_KEY = 'credit-note-settings';
 
 export interface CompanySettings {
-  company: Party;
-  autofillCompany: boolean;
+  companies: Party[];
   showHsn: boolean;
 }
 
@@ -13,8 +12,7 @@ export interface CompanySettings {
 export class SettingsStore {
   private readonly settings = signal<CompanySettings>(load());
 
-  readonly company = computed(() => this.settings().company);
-  readonly autofillCompany = computed(() => this.settings().autofillCompany);
+  readonly companies = computed(() => this.settings().companies);
   readonly showHsn = computed(() => this.settings().showHsn);
 
   save(next: CompanySettings): void {
@@ -27,12 +25,8 @@ export class SettingsStore {
   }
 }
 
-function emptyCompany(): Party {
-  return { name: '', address: '', gstin: '', state: '', stateCode: '' };
-}
-
 function defaults(): CompanySettings {
-  return { company: emptyCompany(), autofillCompany: false, showHsn: true };
+  return { companies: [], showHsn: true };
 }
 
 function load(): CompanySettings {
@@ -42,7 +36,10 @@ function load(): CompanySettings {
       return defaults();
     }
     const parsed: unknown = JSON.parse(raw);
-    return isCompanySettings(parsed) ? parsed : defaults();
+    if (isCompanySettings(parsed)) {
+      return parsed;
+    }
+    return migrateLegacy(parsed) ?? defaults();
   } catch {
     return defaults();
   }
@@ -53,11 +50,20 @@ function isCompanySettings(value: unknown): value is CompanySettings {
     return false;
   }
   const record = value as Record<string, unknown>;
-  return (
-    typeof record['autofillCompany'] === 'boolean' &&
-    typeof record['showHsn'] === 'boolean' &&
-    isParty(record['company'])
-  );
+  const companies = record['companies'];
+  return typeof record['showHsn'] === 'boolean' && Array.isArray(companies) && companies.every(isParty);
+}
+
+/** Upgrades the earlier single-company shape `{ company, showHsn }` to a company list. */
+function migrateLegacy(value: unknown): CompanySettings | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  const record = value as Record<string, unknown>;
+  if (!isParty(record['company'])) {
+    return null;
+  }
+  return { companies: [record['company']], showHsn: typeof record['showHsn'] === 'boolean' ? record['showHsn'] : true };
 }
 
 function isParty(value: unknown): value is Party {

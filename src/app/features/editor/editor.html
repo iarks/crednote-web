@@ -30,6 +30,17 @@
 
   <details class="section" open>
     <summary>Buyer</summary>
+    @if (companies().length) {
+      <label>
+        Fill from saved company
+        <select (change)="fillFrom('buyer', $event)">
+          <option value="">— choose a saved company —</option>
+          @for (company of companies(); track $index) {
+            <option [value]="$index">{{ company.name || '(unnamed)' }}</option>
+          }
+        </select>
+      </label>
+    }
     <label>
       Name
       <input type="text" [formField]="editForm.buyer.name" />
@@ -54,6 +65,17 @@
 
   <details class="section" open>
     <summary>Seller</summary>
+    @if (companies().length) {
+      <label>
+        Fill from saved company
+        <select (change)="fillFrom('seller', $event)">
+          <option value="">— choose a saved company —</option>
+          @for (company of companies(); track $index) {
+            <option [value]="$index">{{ company.name || '(unnamed)' }}</option>
+          }
+        </select>
+      </label>
+    }
     <label>
       Name
       <input type="text" [formField]="editForm.seller.name" />

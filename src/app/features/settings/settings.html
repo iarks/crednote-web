@@ -1,46 +1,53 @@
 <section class="settings">
   <h2>Settings</h2>
 
-  <label>
-    Company name
-    <input type="text" [formField]="settingsForm.company.name" />
-  </label>
-  @if (settingsForm.company.name().touched() && settingsForm.company.name().invalid()) {
-    <p class="error">{{ settingsForm.company.name().errors()[0].message }}</p>
-  }
-
-  <label>
-    Address
-    <textarea rows="3" [formField]="settingsForm.company.address"></textarea>
-  </label>
-
-  <label>
-    GSTIN
-    <input type="text" [formField]="settingsForm.company.gstin" />
-  </label>
-  @if (settingsForm.company.gstin().touched() && settingsForm.company.gstin().invalid()) {
-    <p class="error">{{ settingsForm.company.gstin().errors()[0].message }}</p>
-  }
-
-  <label>
-    State
-    <input type="text" [formField]="settingsForm.company.state" />
-  </label>
-
-  <label>
-    State code
-    <input type="text" inputmode="numeric" [formField]="settingsForm.company.stateCode" />
-  </label>
-
-  <label class="toggle">
-    <input type="checkbox" [formField]="settingsForm.autofillCompany" />
-    Autofill company into every new note
-  </label>
-
   <label class="toggle">
     <input type="checkbox" [formField]="settingsForm.showHsn" />
     Show HSN tax summary on the note
   </label>
+
+  <h3>Saved companies</h3>
+  <p class="hint">Save companies here, then fill them into a note's seller or buyer in one click.</p>
+
+  @for (company of model().companies; track $index; let i = $index) {
+    <div class="line-item">
+      <div class="line-item-head">
+        <span class="line-item-no">Company {{ i + 1 }}</span>
+        <button type="button" class="remove-item" (click)="removeCompany(i)">✕ Remove</button>
+      </div>
+      <label>
+        Name
+        <input type="text" [formField]="settingsForm.companies[i].name" />
+      </label>
+      <label>
+        Address
+        <textarea rows="2" [formField]="settingsForm.companies[i].address"></textarea>
+      </label>
+      <label>
+        GSTIN
+        <input type="text" [formField]="settingsForm.companies[i].gstin" />
+      </label>
+      @if (
+        settingsForm.companies[i].gstin().touched() &&
+        settingsForm.companies[i].gstin().invalid() &&
+        settingsForm.companies[i].gstin().value()
+      ) {
+        <p class="error">{{ settingsForm.companies[i].gstin().errors()[0].message }}</p>
+      }
+      <label>
+        State
+        <input type="text" [formField]="settingsForm.companies[i].state" />
+      </label>
+      <label>
+        State code
+        <input type="text" inputmode="numeric" [formField]="settingsForm.companies[i].stateCode" />
+      </label>
+    </div>
+  } @empty {
+    <p class="hint">No companies saved yet.</p>
+  }
+
+  <button type="button" class="add-item" (click)="addCompany()">+ Add company</button>
 
   <button type="button" (click)="save()">Save settings</button>
 </section>
