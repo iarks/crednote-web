@@ -72,18 +72,14 @@
         <td colspan="7" class="total-label">Total Goods Amount</td>
         <td class="num">{{ money(totals().subtotalPaise) }}</td>
       </tr>
-      @for (line of totals().taxLines; track line.ratePct) {
-        @if (line.cgstPaise) {
-          <tr>
-            <td colspan="7" class="total-label">CGST @ {{ line.ratePct / 2 }}%</td>
-            <td class="num">{{ money(line.cgstPaise) }}</td>
-          </tr>
-          <tr>
-            <td colspan="7" class="total-label">SGST @ {{ line.ratePct / 2 }}%</td>
-            <td class="num">{{ money(line.sgstPaise) }}</td>
-          </tr>
-        }
-      }
+      <tr>
+        <td colspan="7" class="total-label">CGST</td>
+        <td class="num">{{ money(totals().cgstPaise) }}</td>
+      </tr>
+      <tr>
+        <td colspan="7" class="total-label">SGST</td>
+        <td class="num">{{ money(totals().sgstPaise) }}</td>
+      </tr>
       <tr>
         <td colspan="7" class="total-label">Round Off</td>
         <td class="num">{{ money(totals().roundOffPaise) }}</td>
@@ -119,9 +115,9 @@
           <tr>
             <td>{{ row.hsn }}</td>
             <td class="num">{{ money(row.taxablePaise) }}</td>
-            <td class="num hsn-cgst-rate">{{ row.ratePct / 2 }}%</td>
+            <td class="num hsn-cgst-rate">{{ row.cgstRatePct }}%</td>
             <td class="num hsn-cgst">{{ money(row.cgstPaise) }}</td>
-            <td class="num hsn-sgst-rate">{{ row.ratePct / 2 }}%</td>
+            <td class="num hsn-sgst-rate">{{ row.sgstRatePct }}%</td>
             <td class="num hsn-sgst">{{ money(row.sgstPaise) }}</td>
             <td class="num">{{ money(row.totalTaxPaise) }}</td>
           </tr>

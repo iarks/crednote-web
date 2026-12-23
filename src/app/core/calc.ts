@@ -1,15 +1,5 @@
-import type { LineItem, TaxLine, HsnSummaryRow, CreditNote, Totals } from './types';
+import type { LineItem, HsnRate, HsnSummaryRow, CreditNote, Totals } from './types';
 import { roundPaiseToRupee, type Paise } from './money';
-
-interface TaxParts {
-  cgstPaise: Paise;
-  sgstPaise: Paise;
-}
-
-function taxParts(taxablePaise: Paise, ratePct: number): TaxParts {
-  const half = Math.round((taxablePaise * ratePct) / 2 / 100);
-  return { cgstPaise: half, sgstPaise: half };
-}
 
 export function lineAmountPaise(item: LineItem): Paise {
   const gross = item.qty * item.ratePaise;
@@ -21,54 +11,38 @@ export function subtotalPaise(items: readonly LineItem[]): Paise {
   return items.reduce((sum, item) => sum + lineAmountPaise(item), 0);
 }
 
-export function buildTaxLines(items: readonly LineItem[]): TaxLine[] {
-  const taxableByRate = new Map<number, Paise>();
-  for (const item of items) {
-    const prev = taxableByRate.get(item.gstRatePct) ?? 0;
-    taxableByRate.set(item.gstRatePct, prev + lineAmountPaise(item));
-  }
-  return [...taxableByRate].map(([ratePct, taxablePaise]) => ({
-    ratePct,
-    taxablePaise,
-    ...taxParts(taxablePaise, ratePct),
-  }));
+function rateFor(hsn: string, hsnRates: readonly HsnRate[]): { cgstRatePct: number; sgstRatePct: number } {
+  const match = hsnRates.find((rate) => rate.hsn.trim() === hsn.trim());
+  return { cgstRatePct: match?.cgstRatePct ?? 0, sgstRatePct: match?.sgstRatePct ?? 0 };
 }
 
-export function buildHsnSummary(items: readonly LineItem[]): HsnSummaryRow[] {
-  const groups = new Map<string, { hsn: string; ratePct: number; taxablePaise: Paise }>();
+export function buildHsnSummary(items: readonly LineItem[], hsnRates: readonly HsnRate[]): HsnSummaryRow[] {
+  const taxableByHsn = new Map<string, Paise>();
   for (const item of items) {
-    const key = `${item.hsn}|${item.gstRatePct}`;
-    const amount = lineAmountPaise(item);
-    const group = groups.get(key);
-    if (group) {
-      group.taxablePaise += amount;
-    } else {
-      groups.set(key, { hsn: item.hsn, ratePct: item.gstRatePct, taxablePaise: amount });
-    }
+    const prev = taxableByHsn.get(item.hsn) ?? 0;
+    taxableByHsn.set(item.hsn, prev + lineAmountPaise(item));
   }
-  return [...groups.values()].map((group) => {
-    const parts = taxParts(group.taxablePaise, group.ratePct);
-    return {
-      hsn: group.hsn,
-      ratePct: group.ratePct,
-      taxablePaise: group.taxablePaise,
-      ...parts,
-      totalTaxPaise: parts.cgstPaise + parts.sgstPaise,
-    };
+  return [...taxableByHsn].map(([hsn, taxablePaise]) => {
+    const { cgstRatePct, sgstRatePct } = rateFor(hsn, hsnRates);
+    const cgstPaise = Math.round((taxablePaise * cgstRatePct) / 100);
+    const sgstPaise = Math.round((taxablePaise * sgstRatePct) / 100);
+    return { hsn, cgstRatePct, sgstRatePct, taxablePaise, cgstPaise, sgstPaise, totalTaxPaise: cgstPaise + sgstPaise };
   });
 }
 
 export function computeTotals(note: CreditNote, inWords: (p: Paise) => string): Totals {
   const subtotal = subtotalPaise(note.items);
-  const taxLines = buildTaxLines(note.items);
-  const totalTaxPaise = taxLines.reduce((sum, line) => sum + line.cgstPaise + line.sgstPaise, 0);
-  const preRound = subtotal + totalTaxPaise;
-  const grossTotalPaise = roundPaiseToRupee(preRound);
+  const hsnSummary = buildHsnSummary(note.items, note.hsnRates);
+  const cgstPaise = hsnSummary.reduce((sum, row) => sum + row.cgstPaise, 0);
+  const sgstPaise = hsnSummary.reduce((sum, row) => sum + row.sgstPaise, 0);
+  const preRound = subtotal + cgstPaise + sgstPaise;
+  const roundOffPaise = note.roundOffPaise ?? roundPaiseToRupee(preRound) - preRound;
+  const grossTotalPaise = preRound + roundOffPaise;
   return {
     subtotalPaise: subtotal,
-    taxLines,
-    totalTaxPaise,
-    roundOffPaise: grossTotalPaise - preRound,
+    cgstPaise,
+    sgstPaise,
+    roundOffPaise,
     grossTotalPaise,
     grossInWords: inWords(grossTotalPaise),
   };

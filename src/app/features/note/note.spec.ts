@@ -18,21 +18,26 @@ function sampleNote(): EditableNote {
     meta: baseMeta(),
     seller: { name: 'Seller Co', address: 'Pune', gstin: '', state: 'Maharashtra', stateCode: '27' },
     buyer: { name: 'Buyer Co', address: 'Bengaluru', gstin: '', state: 'Karnataka', stateCode: '29' },
-    items: [
-      { description: 'Widget', hsn: '1001', gstRatePct: 18, qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
-    ],
+    items: [{ description: 'Widget', hsn: '1001', qty: 1, unit: 'nos', rate: 100, discountPct: 0 }],
+    hsnRates: [{ hsn: '1001', cgstRatePct: 9, sgstRatePct: 9 }],
+    roundOffOverride: null,
   };
 }
 
-function mixedSlabIntraNote(): EditableNote {
+function twoHsnNote(): EditableNote {
   return {
     meta: baseMeta(),
     seller: { name: 'Seller Co', address: 'Pune', gstin: '', state: 'Maharashtra', stateCode: '27' },
     buyer: { name: 'Buyer Co', address: 'Nagpur', gstin: '', state: 'Maharashtra', stateCode: '27' },
     items: [
-      { description: 'A', hsn: '1001', gstRatePct: 5, qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
-      { description: 'B', hsn: '1002', gstRatePct: 18, qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
+      { description: 'A', hsn: '1001', qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
+      { description: 'B', hsn: '1002', qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
     ],
+    hsnRates: [
+      { hsn: '1001', cgstRatePct: 5, sgstRatePct: 5 },
+      { hsn: '1002', cgstRatePct: 9, sgstRatePct: 9 },
+    ],
+    roundOffOverride: null,
   };
 }
 
@@ -43,7 +48,7 @@ function setShowHsn(value: boolean): void {
 describe('Note', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows CGST and SGST in the HSN summary', () => {
+  it('shows CGST and SGST rate and amount in the HSN summary', () => {
     setShowHsn(true);
     TestBed.inject(DraftStore).note.set(sampleNote());
     const fixture = TestBed.createComponent(Note);
@@ -56,6 +61,16 @@ describe('Note', () => {
     expect(summary?.querySelector('.hsn-sgst')?.textContent).toContain('9.00');
   });
 
+  it('shows aggregate CGST and SGST in the totals block', () => {
+    setShowHsn(true);
+    TestBed.inject(DraftStore).note.set(sampleNote());
+    const fixture = TestBed.createComponent(Note);
+    fixture.detectChanges();
+    const totals = (fixture.nativeElement as HTMLElement).querySelector('.items tfoot');
+    expect(totals?.textContent).toContain('CGST');
+    expect(totals?.textContent).toContain('SGST');
+  });
+
   it('hides the HSN summary when the toggle is off', () => {
     setShowHsn(false);
     TestBed.inject(DraftStore).note.set(sampleNote());
@@ -66,23 +81,13 @@ describe('Note', () => {
 
   it('shows a totals row summing the HSN summary', () => {
     setShowHsn(true);
-    TestBed.inject(DraftStore).note.set(mixedSlabIntraNote());
+    TestBed.inject(DraftStore).note.set(twoHsnNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     const totalRow = (fixture.nativeElement as HTMLElement).querySelector('.hsn-total-row');
     expect(totalRow).not.toBeNull();
     expect(totalRow?.textContent).toContain('200.00');
-    expect(totalRow?.textContent).toContain('23.00');
-  });
-
-  it('breaks out the tax block per rate slab', () => {
-    setShowHsn(false);
-    TestBed.inject(DraftStore).note.set(mixedSlabIntraNote());
-    const fixture = TestBed.createComponent(Note);
-    fixture.detectChanges();
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('CGST @ 2.5%');
-    expect(text).toContain('CGST @ 9%');
+    expect(totalRow?.textContent).toContain('28.00');
   });
 
   it('renders the invoice details section', () => {

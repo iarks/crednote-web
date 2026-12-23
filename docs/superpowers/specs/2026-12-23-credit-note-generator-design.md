@@ -61,7 +61,7 @@ The point is the reps, not the business: signal forms, computed/derived signals,
 
 1. **Two views.** A mobile-first **form view** (the editor) and an **A4 note view** (the print target). The user fills the form, previews the note, and prints from the note view.
 2. **Derive everything computable** as `computed` signals off the form model: per-line amount (`qty × rate − discount`), subtotal, tax lines (grouped per rate slab), round-off, gross total, HSN tax summary, and amount-in-words. No derived value is a form input.
-3. **GST rate per line item (= its HSN's rate).** Each item carries a `gstRate%` next to its HSN. The HSN summary and tax totals are derived by grouping items by HSN, which naturally handles mixed rate slabs.
+3. **GST rate per HSN (central & state independent).** A user-managed HSN rate table holds `{ hsn, cgstRatePct, sgstRatePct }` (matching the original Android app). Line items are goods-only (no rate); each item's tax uses its HSN's rate. CGST and SGST are entered separately, so they need not be equal. The totals block shows the **aggregate** CGST + SGST amounts (effective, not per slab); the per-HSN breakdown lives in the HSN summary table. **Round Off** is user-overridable (blank = auto whole-rupee rounding).
 4. **Tax is CGST + SGST** (rate/2 each), always — matching the original Android app. (An inter-state → IGST branch was built and then **removed at the user's request** to match the original; state-code / place-of-supply logic is out of scope.)
 5. **Signatory / declaration block.** Static boilerplate — "for &lt;Company&gt;" and "Authorised Signatory" — plus one editable declaration line. No image signature.
 6. **Persist company + settings** in `localStorage`, surfaced in a **Settings view**:

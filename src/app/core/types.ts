@@ -11,11 +11,16 @@ export interface Party {
 export interface LineItem {
   description: string;
   hsn: string;
-  gstRatePct: number;
   qty: number;
   unit: string;
   ratePaise: Paise;
   discountPct: number;
+}
+
+export interface HsnRate {
+  hsn: string;
+  cgstRatePct: number;
+  sgstRatePct: number;
 }
 
 export interface CreditNoteMeta {
@@ -43,18 +48,14 @@ export interface CreditNote {
   seller: Party;
   buyer: Party;
   items: LineItem[];
-}
-
-export interface TaxLine {
-  ratePct: number;
-  taxablePaise: Paise;
-  cgstPaise: Paise;
-  sgstPaise: Paise;
+  hsnRates: HsnRate[];
+  roundOffPaise: Paise | null;
 }
 
 export interface HsnSummaryRow {
   hsn: string;
-  ratePct: number;
+  cgstRatePct: number;
+  sgstRatePct: number;
   taxablePaise: Paise;
   cgstPaise: Paise;
   sgstPaise: Paise;
@@ -63,8 +64,8 @@ export interface HsnSummaryRow {
 
 export interface Totals {
   subtotalPaise: Paise;
-  taxLines: TaxLine[];
-  totalTaxPaise: Paise;
+  cgstPaise: Paise;
+  sgstPaise: Paise;
   roundOffPaise: Paise;
   grossTotalPaise: Paise;
   grossInWords: string;

@@ -4,11 +4,16 @@ import { rupeesToPaise } from './money';
 export interface EditableLineItem {
   description: string;
   hsn: string;
-  gstRatePct: number | null;
   qty: number | null;
   unit: string;
   rate: number | null;
   discountPct: number | null;
+}
+
+export interface EditableHsnRate {
+  hsn: string;
+  cgstRatePct: number | null;
+  sgstRatePct: number | null;
 }
 
 export interface EditableNote {
@@ -16,6 +21,8 @@ export interface EditableNote {
   seller: Party;
   buyer: Party;
   items: EditableLineItem[];
+  hsnRates: EditableHsnRate[];
+  roundOffOverride: number | null;
 }
 
 export function emptyParty(): Party {
@@ -23,7 +30,11 @@ export function emptyParty(): Party {
 }
 
 export function emptyEditableItem(): EditableLineItem {
-  return { description: '', hsn: '', gstRatePct: 0, qty: 1, unit: '', rate: 0, discountPct: 0 };
+  return { description: '', hsn: '', qty: 1, unit: '', rate: 0, discountPct: 0 };
+}
+
+export function emptyEditableHsnRate(): EditableHsnRate {
+  return { hsn: '', cgstRatePct: 0, sgstRatePct: 0 };
 }
 
 export function emptyMeta(): CreditNoteMeta {
@@ -50,7 +61,14 @@ export function emptyMeta(): CreditNoteMeta {
 }
 
 export function emptyEditableNote(): EditableNote {
-  return { meta: emptyMeta(), seller: emptyParty(), buyer: emptyParty(), items: [emptyEditableItem()] };
+  return {
+    meta: emptyMeta(),
+    seller: emptyParty(),
+    buyer: emptyParty(),
+    items: [emptyEditableItem()],
+    hsnRates: [emptyEditableHsnRate()],
+    roundOffOverride: null,
+  };
 }
 
 export function toCreditNote(note: EditableNote): CreditNote {
@@ -61,11 +79,16 @@ export function toCreditNote(note: EditableNote): CreditNote {
     items: note.items.map((item) => ({
       description: item.description,
       hsn: item.hsn,
-      gstRatePct: item.gstRatePct ?? 0,
       qty: item.qty ?? 0,
       unit: item.unit,
       ratePaise: rupeesToPaise(item.rate ?? 0),
       discountPct: item.discountPct ?? 0,
     })),
+    hsnRates: note.hsnRates.map((rate) => ({
+      hsn: rate.hsn,
+      cgstRatePct: rate.cgstRatePct ?? 0,
+      sgstRatePct: rate.sgstRatePct ?? 0,
+    })),
+    roundOffPaise: note.roundOffOverride === null ? null : rupeesToPaise(note.roundOffOverride),
   };
 }

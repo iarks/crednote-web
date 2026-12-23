@@ -6,17 +6,19 @@ import { emptyEditableItem } from '../../core/editable';
 describe('Editor', () => {
   beforeEach(() => localStorage.clear());
 
-  it('computes the gross total from the line items', () => {
+  it('computes the gross total from items and HSN rates', () => {
     const fixture = TestBed.createComponent(Editor);
     const component = fixture.componentInstance;
     component.model.set({
       meta: component.model().meta,
-      seller: { name: '', address: '', gstin: '', state: '', stateCode: '27' },
-      buyer: { name: '', address: '', gstin: '', state: '', stateCode: '27' },
+      seller: component.model().seller,
+      buyer: component.model().buyer,
       items: [
-        { ...emptyEditableItem(), description: 'A', hsn: '1001', gstRatePct: 18, qty: 1, rate: 100 },
-        { ...emptyEditableItem(), description: 'B', hsn: '1001', gstRatePct: 18, qty: 1, rate: 100 },
+        { ...emptyEditableItem(), description: 'A', hsn: '1001', qty: 1, rate: 100 },
+        { ...emptyEditableItem(), description: 'B', hsn: '1001', qty: 1, rate: 100 },
       ],
+      hsnRates: [{ hsn: '1001', cgstRatePct: 9, sgstRatePct: 9 }],
+      roundOffOverride: null,
     });
     expect(component.totals().grossTotalPaise).toBe(23600);
     expect(component.grossTotalText()).toBe(paiseToRupeeString(23600));
@@ -32,20 +34,20 @@ describe('Editor', () => {
     expect(second.componentInstance.model().items.length).toBe(expected);
   });
 
-  it('writes a typed GST rate from the number input into the model', async () => {
+  it('writes a typed CGST rate from the HSN rate input into the model', async () => {
     const fixture = TestBed.createComponent(Editor);
     fixture.detectChanges();
     await fixture.whenStable();
 
     const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('label'));
-    const gstLabel = labels.find((l) => l.textContent?.includes('GST %'));
-    const gstInput = gstLabel?.querySelector('input') as HTMLInputElement;
-    gstInput.value = '18';
-    gstInput.dispatchEvent(new Event('input'));
+    const cgstLabel = labels.find((l) => l.textContent?.includes('CGST %'));
+    const cgstInput = cgstLabel?.querySelector('input') as HTMLInputElement;
+    cgstInput.value = '9';
+    cgstInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.model().items[0].gstRatePct).toBe(18);
+    expect(fixture.componentInstance.model().hsnRates[0].cgstRatePct).toBe(9);
   });
 
   it('adds and removes line items', () => {
@@ -56,5 +58,15 @@ describe('Editor', () => {
     expect(component.model().items.length).toBe(start + 1);
     component.removeItem(0);
     expect(component.model().items.length).toBe(start);
+  });
+
+  it('adds and removes HSN rate rows', () => {
+    const fixture = TestBed.createComponent(Editor);
+    const component = fixture.componentInstance;
+    const start = component.model().hsnRates.length;
+    component.addHsnRate();
+    expect(component.model().hsnRates.length).toBe(start + 1);
+    component.removeHsnRate(0);
+    expect(component.model().hsnRates.length).toBe(start);
   });
 });

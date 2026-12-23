@@ -19,7 +19,9 @@ export class Note {
   readonly note = computed(() => toCreditNote(this.draft.note()));
   readonly showHsn = this.settings.showHsn;
   readonly totals = computed<Totals>(() => computeTotals(this.note(), rupeesInWords));
-  readonly hsnSummary = computed<HsnSummaryRow[]>(() => buildHsnSummary(this.note().items));
+  readonly hsnSummary = computed<HsnSummaryRow[]>(() =>
+    buildHsnSummary(this.note().items, this.note().hsnRates),
+  );
 
   readonly hsnTotals = computed(() => {
     const rows = this.hsnSummary();

@@ -4,7 +4,7 @@ import { computeTotals } from '../../core/calc';
 import { rupeesInWords } from '../../core/number-to-words';
 import { paiseToRupeeString } from '../../core/money';
 import type { Totals } from '../../core/types';
-import { emptyEditableItem, toCreditNote } from '../../core/editable';
+import { emptyEditableItem, emptyEditableHsnRate, toCreditNote } from '../../core/editable';
 import { DraftStore } from '../../data/draft-store';
 
 @Component({
@@ -34,5 +34,13 @@ export class Editor {
 
   removeItem(index: number): void {
     this.model.update((note) => ({ ...note, items: note.items.filter((_, i) => i !== index) }));
+  }
+
+  addHsnRate(): void {
+    this.model.update((note) => ({ ...note, hsnRates: [...note.hsnRates, emptyEditableHsnRate()] }));
+  }
+
+  removeHsnRate(index: number): void {
+    this.model.update((note) => ({ ...note, hsnRates: note.hsnRates.filter((_, i) => i !== index) }));
   }
 }
