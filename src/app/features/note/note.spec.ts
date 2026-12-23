@@ -64,6 +64,17 @@ describe('Note', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.hsn-summary')).toBeNull();
   });
 
+  it('shows a totals row summing the HSN summary', () => {
+    setShowHsn(true);
+    TestBed.inject(DraftStore).note.set(mixedSlabIntraNote());
+    const fixture = TestBed.createComponent(Note);
+    fixture.detectChanges();
+    const totalRow = (fixture.nativeElement as HTMLElement).querySelector('.hsn-total-row');
+    expect(totalRow).not.toBeNull();
+    expect(totalRow?.textContent).toContain('200.00');
+    expect(totalRow?.textContent).toContain('23.00');
+  });
+
   it('breaks out the tax block per rate slab', () => {
     setShowHsn(false);
     TestBed.inject(DraftStore).note.set(mixedSlabIntraNote());

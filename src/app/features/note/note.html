@@ -127,6 +127,17 @@
           </tr>
         }
       </tbody>
+      <tfoot>
+        <tr class="hsn-total-row">
+          <td class="total-label">Total</td>
+          <td class="num">{{ money(hsnTotals().taxablePaise) }}</td>
+          <td></td>
+          <td class="num">{{ money(hsnTotals().cgstPaise) }}</td>
+          <td></td>
+          <td class="num">{{ money(hsnTotals().sgstPaise) }}</td>
+          <td class="num">{{ money(hsnTotals().totalTaxPaise) }}</td>
+        </tr>
+      </tfoot>
     </table>
   }
 

@@ -21,6 +21,16 @@ export class Note {
   readonly totals = computed<Totals>(() => computeTotals(this.note(), rupeesInWords));
   readonly hsnSummary = computed<HsnSummaryRow[]>(() => buildHsnSummary(this.note().items));
 
+  readonly hsnTotals = computed(() => {
+    const rows = this.hsnSummary();
+    return {
+      taxablePaise: rows.reduce((sum, row) => sum + row.taxablePaise, 0),
+      cgstPaise: rows.reduce((sum, row) => sum + row.cgstPaise, 0),
+      sgstPaise: rows.reduce((sum, row) => sum + row.sgstPaise, 0),
+      totalTaxPaise: rows.reduce((sum, row) => sum + row.totalTaxPaise, 0),
+    };
+  });
+
   money(paise: Paise): string {
     return paiseToRupeeString(paise);
   }
