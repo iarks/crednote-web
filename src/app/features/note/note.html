@@ -1,0 +1,133 @@
+<article class="credit-note">
+  <h1 class="title">CREDIT NOTE</h1>
+
+  <div class="parties">
+    <div class="party">
+      <strong>{{ note().seller.name }}</strong>
+      <p class="address">{{ note().seller.address }}</p>
+      <p>GSTIN: {{ note().seller.gstin }}</p>
+      <p>State: {{ note().seller.state }} &nbsp; Code: {{ note().seller.stateCode }}</p>
+    </div>
+    <div class="party">
+      <span class="label">Buyer</span>
+      <strong>{{ note().buyer.name }}</strong>
+      <p class="address">{{ note().buyer.address }}</p>
+      <p>GSTIN: {{ note().buyer.gstin }}</p>
+      <p>State: {{ note().buyer.state }} &nbsp; Code: {{ note().buyer.stateCode }}</p>
+    </div>
+    <div class="meta">
+      <p>Credit Note No: {{ note().meta.number }}</p>
+      <p>Date: {{ note().meta.date }}</p>
+      <p>Against Invoice: {{ note().meta.originalInvoiceNo }}</p>
+      <p>Invoice Date: {{ note().meta.originalInvoiceDate }}</p>
+      <p>Reason: {{ note().meta.reason }}</p>
+      @if (note().meta.buyerOrderNo) {
+        <p>Buyer Order No: {{ note().meta.buyerOrderNo }}</p>
+      }
+      @if (note().meta.termsOfDelivery) {
+        <p>Terms of Delivery: {{ note().meta.termsOfDelivery }}</p>
+      }
+    </div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th>Sl</th>
+        <th class="desc">Description of Goods</th>
+        <th>HSN</th>
+        <th>Qty</th>
+        <th>Rate</th>
+        <th>Unit</th>
+        <th>Disc %</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of note().items; track $index; let i = $index) {
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td class="desc">{{ item.description }}</td>
+          <td>{{ item.hsn }}</td>
+          <td>{{ item.qty }}</td>
+          <td class="num">{{ money(item.ratePaise) }}</td>
+          <td>{{ item.unit }}</td>
+          <td>{{ item.discountPct }}</td>
+          <td class="num">{{ lineAmount(item) }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="7" class="label">Total Goods Amount</td>
+        <td class="num">{{ money(totals().subtotalPaise) }}</td>
+      </tr>
+      @if (taxTotals().cgst) {
+        <tr>
+          <td colspan="7" class="label">CGST</td>
+          <td class="num">{{ money(taxTotals().cgst) }}</td>
+        </tr>
+        <tr>
+          <td colspan="7" class="label">SGST</td>
+          <td class="num">{{ money(taxTotals().sgst) }}</td>
+        </tr>
+      }
+      @if (taxTotals().igst) {
+        <tr>
+          <td colspan="7" class="label">IGST</td>
+          <td class="num">{{ money(taxTotals().igst) }}</td>
+        </tr>
+      }
+      <tr>
+        <td colspan="7" class="label">Round Off</td>
+        <td class="num">{{ money(totals().roundOffPaise) }}</td>
+      </tr>
+      <tr class="grand">
+        <td colspan="7" class="label">Gross Total</td>
+        <td class="num">{{ money(totals().grossTotalPaise) }}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="in-words">Amount Chargeable (in words): <strong>{{ totals().grossInWords }}</strong></p>
+
+  @if (showHsn()) {
+    <table class="hsn-summary">
+      <thead>
+        <tr>
+          <th>HSN/SAC</th>
+          <th class="num">Taxable</th>
+          <th class="num hsn-cgst-head">CGST</th>
+          <th class="num hsn-sgst-head">SGST</th>
+          <th class="num hsn-igst-head">IGST</th>
+          <th class="num">Total Tax</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of hsnSummary(); track $index) {
+          <tr>
+            <td>{{ row.hsn }}</td>
+            <td class="num">{{ money(row.taxablePaise) }}</td>
+            <td class="num hsn-cgst">{{ money(row.cgstPaise) }}</td>
+            <td class="num hsn-sgst">{{ money(row.sgstPaise) }}</td>
+            <td class="num hsn-igst">{{ money(row.igstPaise) }}</td>
+            <td class="num">{{ money(row.totalTaxPaise) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <div class="footer">
+    <div class="declaration">
+      <span class="label">Declaration</span>
+      <p>{{ note().meta.declaration }}</p>
+    </div>
+    <div class="signatory">
+      <p>for {{ note().seller.name }}</p>
+      <p class="sign-line">Authorised Signatory</p>
+    </div>
+  </div>
+
+  <p class="computer-generated">This is a computer generated credit note.</p>
+</article>

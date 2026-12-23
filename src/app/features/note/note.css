@@ -1,0 +1,136 @@
+.credit-note {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 8mm;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.title {
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: 2px;
+  margin: 0 0 8px;
+}
+
+.parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #000;
+}
+
+.party {
+  padding: 6px;
+}
+
+.party:first-child {
+  border-right: 1px solid #000;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  border-top: 1px solid #000;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #444;
+}
+
+.address {
+  white-space: pre-line;
+}
+
+p {
+  margin: 2px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.items th,
+.items td,
+.hsn-summary th,
+.hsn-summary td {
+  border: 1px solid #000;
+  padding: 3px 5px;
+  text-align: center;
+}
+
+.items .desc {
+  text-align: left;
+}
+
+.num {
+  text-align: right;
+}
+
+.items tfoot .label {
+  text-align: right;
+  font-weight: 600;
+}
+
+.grand td {
+  font-weight: 700;
+}
+
+.in-words {
+  margin: 6px 0;
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #000;
+  margin-top: 8px;
+}
+
+.declaration {
+  padding: 6px;
+  border-right: 1px solid #000;
+}
+
+.signatory {
+  padding: 6px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 70px;
+}
+
+.sign-line {
+  margin-top: 28px;
+}
+
+.computer-generated {
+  text-align: center;
+  font-size: 10px;
+  margin-top: 6px;
+}
+
+@media print {
+  .credit-note {
+    border: none;
+    width: auto;
+    padding: 0;
+  }
+
+  .items tr,
+  .hsn-summary tr {
+    break-inside: avoid;
+  }
+}
