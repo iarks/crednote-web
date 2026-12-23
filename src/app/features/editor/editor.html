@@ -80,6 +80,10 @@
     <legend>Items</legend>
     @for (item of model().items; track $index; let i = $index) {
       <div class="line-item">
+        <div class="line-item-head">
+          <span class="line-item-no">Item {{ i + 1 }}</span>
+          <button type="button" class="remove-item" (click)="removeItem(i)">✕ Remove</button>
+        </div>
         <label>
           Description
           <input type="text" [formField]="editForm.items[i].description" />
@@ -108,10 +112,9 @@
           Disc %
           <input type="number" [formField]="editForm.items[i].discountPct" />
         </label>
-        <button type="button" (click)="removeItem(i)">Remove item</button>
       </div>
     }
-    <button type="button" (click)="addItem()">Add item</button>
+    <button type="button" class="add-item" (click)="addItem()">+ Add item</button>
   </fieldset>
 
   <details>
