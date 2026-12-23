@@ -32,6 +32,22 @@ describe('Editor', () => {
     expect(second.componentInstance.model().items.length).toBe(expected);
   });
 
+  it('writes a typed GST rate from the number input into the model', async () => {
+    const fixture = TestBed.createComponent(Editor);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('label'));
+    const gstLabel = labels.find((l) => l.textContent?.includes('GST %'));
+    const gstInput = gstLabel?.querySelector('input') as HTMLInputElement;
+    gstInput.value = '18';
+    gstInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.model().items[0].gstRatePct).toBe(18);
+  });
+
   it('adds and removes line items', () => {
     const fixture = TestBed.createComponent(Editor);
     const component = fixture.componentInstance;
