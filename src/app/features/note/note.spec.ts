@@ -20,6 +20,22 @@ function interStateNote(): CreditNote {
   };
 }
 
+function mixedSlabIntraNote(): CreditNote {
+  return {
+    meta: {
+      number: 'CN-2', date: '2026-12-23', reason: 'Return', originalInvoiceNo: 'INV-1',
+      originalInvoiceDate: '2026-12-01', buyerOrderNo: '', buyerOrderDate: '', termsOfDelivery: '',
+      declaration: 'Declared correct.',
+    },
+    seller: { name: 'Seller Co', address: 'Pune', gstin: '', state: 'Maharashtra', stateCode: '27' },
+    buyer: { name: 'Buyer Co', address: 'Nagpur', gstin: '', state: 'Maharashtra', stateCode: '27' },
+    items: [
+      { description: 'A', hsn: '1001', gstRatePct: 5, qty: 1, unit: 'nos', ratePaise: 10000, discountPct: 0 },
+      { description: 'B', hsn: '1002', gstRatePct: 18, qty: 1, unit: 'nos', ratePaise: 10000, discountPct: 0 },
+    ],
+  };
+}
+
 function setShowHsn(value: boolean): void {
   TestBed.inject(SettingsStore).save({ company: emptyParty(), autofillCompany: false, showHsn: value });
 }
@@ -44,6 +60,16 @@ describe('Note', () => {
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('.hsn-summary')).toBeNull();
+  });
+
+  it('breaks out the tax block per rate slab', () => {
+    setShowHsn(false);
+    TestBed.inject(NoteState).note.set(mixedSlabIntraNote());
+    const fixture = TestBed.createComponent(Note);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('CGST @ 2.5%');
+    expect(text).toContain('CGST @ 9%');
   });
 
   it('renders the seller and buyer names', () => {

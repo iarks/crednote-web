@@ -23,15 +23,6 @@ export class Note {
     buildHsnSummary(this.note().items, this.interState()),
   );
 
-  readonly taxTotals = computed(() => {
-    const lines = this.totals().taxLines;
-    return {
-      cgst: lines.reduce((sum, line) => sum + line.cgstPaise, 0),
-      sgst: lines.reduce((sum, line) => sum + line.sgstPaise, 0),
-      igst: lines.reduce((sum, line) => sum + line.igstPaise, 0),
-    };
-  });
-
   money(paise: Paise): string {
     return paiseToRupeeString(paise);
   }

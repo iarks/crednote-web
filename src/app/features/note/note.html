@@ -62,21 +62,23 @@
         <td colspan="7" class="label">Total Goods Amount</td>
         <td class="num">{{ money(totals().subtotalPaise) }}</td>
       </tr>
-      @if (taxTotals().cgst) {
-        <tr>
-          <td colspan="7" class="label">CGST</td>
-          <td class="num">{{ money(taxTotals().cgst) }}</td>
-        </tr>
-        <tr>
-          <td colspan="7" class="label">SGST</td>
-          <td class="num">{{ money(taxTotals().sgst) }}</td>
-        </tr>
-      }
-      @if (taxTotals().igst) {
-        <tr>
-          <td colspan="7" class="label">IGST</td>
-          <td class="num">{{ money(taxTotals().igst) }}</td>
-        </tr>
+      @for (line of totals().taxLines; track line.ratePct) {
+        @if (line.cgstPaise) {
+          <tr>
+            <td colspan="7" class="label">CGST @ {{ line.ratePct / 2 }}%</td>
+            <td class="num">{{ money(line.cgstPaise) }}</td>
+          </tr>
+          <tr>
+            <td colspan="7" class="label">SGST @ {{ line.ratePct / 2 }}%</td>
+            <td class="num">{{ money(line.sgstPaise) }}</td>
+          </tr>
+        }
+        @if (line.igstPaise) {
+          <tr>
+            <td colspan="7" class="label">IGST @ {{ line.ratePct }}%</td>
+            <td class="num">{{ money(line.igstPaise) }}</td>
+          </tr>
+        }
       }
       <tr>
         <td colspan="7" class="label">Round Off</td>
