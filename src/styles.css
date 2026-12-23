@@ -26,16 +26,38 @@ body {
   padding: var(--gap);
 }
 
-fieldset {
+.section {
   border: 1px solid var(--border);
   border-radius: 8px;
   margin: 0 0 var(--gap);
-  padding: var(--gap);
+  padding: 0 12px;
+  background: #fff;
 }
 
-legend {
+.section > summary {
+  margin: 0 -12px;
+  padding: 12px;
+  background: #f7f8fa;
+  border-radius: 8px;
   font-weight: 600;
-  padding: 0 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section[open] > summary {
+  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.section > *:last-child {
+  margin-bottom: 12px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 0;
 }
 
 label {
