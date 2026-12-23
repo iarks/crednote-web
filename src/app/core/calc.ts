@@ -1,5 +1,5 @@
-import type { LineItem, Party, TaxLine, HsnSummaryRow } from './types';
-import type { Paise } from './money';
+import type { LineItem, Party, TaxLine, HsnSummaryRow, CreditNote, Totals } from './types';
+import { roundPaiseToRupee, type Paise } from './money';
 
 interface TaxParts {
   cgstPaise: Paise;
@@ -64,4 +64,24 @@ export function buildHsnSummary(items: readonly LineItem[], interState: boolean)
       totalTaxPaise: parts.cgstPaise + parts.sgstPaise + parts.igstPaise,
     };
   });
+}
+
+export function computeTotals(note: CreditNote, inWords: (p: Paise) => string): Totals {
+  const interState = isInterState(note.seller, note.buyer);
+  const subtotal = subtotalPaise(note.items);
+  const taxLines = buildTaxLines(note.items, interState);
+  const totalTaxPaise = taxLines.reduce(
+    (sum, line) => sum + line.cgstPaise + line.sgstPaise + line.igstPaise,
+    0,
+  );
+  const preRound = subtotal + totalTaxPaise;
+  const grossTotalPaise = roundPaiseToRupee(preRound);
+  return {
+    subtotalPaise: subtotal,
+    taxLines,
+    totalTaxPaise,
+    roundOffPaise: grossTotalPaise - preRound,
+    grossTotalPaise,
+    grossInWords: inWords(grossTotalPaise),
+  };
 }
