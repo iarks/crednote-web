@@ -50,7 +50,9 @@ describe('Note', () => {
     fixture.detectChanges();
     const summary = (fixture.nativeElement as HTMLElement).querySelector('.hsn-summary');
     expect(summary).not.toBeNull();
+    expect(summary?.querySelector('.hsn-cgst-rate')?.textContent).toContain('9');
     expect(summary?.querySelector('.hsn-cgst')?.textContent).toContain('9.00');
+    expect(summary?.querySelector('.hsn-sgst-rate')?.textContent).toContain('9');
     expect(summary?.querySelector('.hsn-sgst')?.textContent).toContain('9.00');
   });
 

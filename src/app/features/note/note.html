@@ -101,11 +101,17 @@
     <table class="hsn-summary">
       <thead>
         <tr>
-          <th>HSN/SAC</th>
-          <th class="num">Taxable</th>
-          <th class="num hsn-cgst-head">CGST</th>
-          <th class="num hsn-sgst-head">SGST</th>
-          <th class="num">Total Tax</th>
+          <th rowspan="2">HSN/SAC</th>
+          <th class="num" rowspan="2">Taxable<br />Amount</th>
+          <th class="num" colspan="2">Central Tax</th>
+          <th class="num" colspan="2">State Tax</th>
+          <th class="num" rowspan="2">Total<br />Tax Amount</th>
+        </tr>
+        <tr>
+          <th class="num">Rate</th>
+          <th class="num">Amount</th>
+          <th class="num">Rate</th>
+          <th class="num">Amount</th>
         </tr>
       </thead>
       <tbody>
@@ -113,7 +119,9 @@
           <tr>
             <td>{{ row.hsn }}</td>
             <td class="num">{{ money(row.taxablePaise) }}</td>
+            <td class="num hsn-cgst-rate">{{ row.ratePct / 2 }}%</td>
             <td class="num hsn-cgst">{{ money(row.cgstPaise) }}</td>
+            <td class="num hsn-sgst-rate">{{ row.ratePct / 2 }}%</td>
             <td class="num hsn-sgst">{{ money(row.sgstPaise) }}</td>
             <td class="num">{{ money(row.totalTaxPaise) }}</td>
           </tr>
