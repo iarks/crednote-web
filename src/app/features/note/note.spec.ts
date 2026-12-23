@@ -1,37 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { Note } from './note';
-import { NoteState } from '../../data/note-state';
+import { DraftStore } from '../../data/draft-store';
 import { SettingsStore } from '../../data/settings-store';
-import { emptyParty } from '../../core/editable';
-import type { CreditNote } from '../../core/types';
+import { emptyParty, type EditableNote } from '../../core/editable';
 
-function interStateNote(): CreditNote {
+function baseMeta() {
   return {
-    meta: {
-      number: 'CN-1', date: '2026-12-23', reason: 'Return', originalInvoiceNo: 'INV-9',
-      originalInvoiceDate: '2026-12-01', buyerOrderNo: '', buyerOrderDate: '', termsOfDelivery: '',
-      declaration: 'Declared correct.',
-    },
+    number: 'CN-1', date: '2026-12-23', reason: 'Return', originalInvoiceNo: 'INV-9',
+    originalInvoiceDate: '2026-12-01', buyerOrderNo: '', buyerOrderDate: '', termsOfDelivery: '',
+    declaration: 'Declared correct.',
+  };
+}
+
+function interStateNote(): EditableNote {
+  return {
+    meta: baseMeta(),
     seller: { name: 'Seller Co', address: 'Pune', gstin: '', state: 'Maharashtra', stateCode: '27' },
     buyer: { name: 'Buyer Co', address: 'Bengaluru', gstin: '', state: 'Karnataka', stateCode: '29' },
     items: [
-      { description: 'Widget', hsn: '1001', gstRatePct: 18, qty: 1, unit: 'nos', ratePaise: 10000, discountPct: 0 },
+      { description: 'Widget', hsn: '1001', gstRatePct: 18, qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
     ],
   };
 }
 
-function mixedSlabIntraNote(): CreditNote {
+function mixedSlabIntraNote(): EditableNote {
   return {
-    meta: {
-      number: 'CN-2', date: '2026-12-23', reason: 'Return', originalInvoiceNo: 'INV-1',
-      originalInvoiceDate: '2026-12-01', buyerOrderNo: '', buyerOrderDate: '', termsOfDelivery: '',
-      declaration: 'Declared correct.',
-    },
+    meta: baseMeta(),
     seller: { name: 'Seller Co', address: 'Pune', gstin: '', state: 'Maharashtra', stateCode: '27' },
     buyer: { name: 'Buyer Co', address: 'Nagpur', gstin: '', state: 'Maharashtra', stateCode: '27' },
     items: [
-      { description: 'A', hsn: '1001', gstRatePct: 5, qty: 1, unit: 'nos', ratePaise: 10000, discountPct: 0 },
-      { description: 'B', hsn: '1002', gstRatePct: 18, qty: 1, unit: 'nos', ratePaise: 10000, discountPct: 0 },
+      { description: 'A', hsn: '1001', gstRatePct: 5, qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
+      { description: 'B', hsn: '1002', gstRatePct: 18, qty: 1, unit: 'nos', rate: 100, discountPct: 0 },
     ],
   };
 }
@@ -45,7 +44,7 @@ describe('Note', () => {
 
   it('shows a single IGST figure for an inter-state note', () => {
     setShowHsn(true);
-    TestBed.inject(NoteState).note.set(interStateNote());
+    TestBed.inject(DraftStore).note.set(interStateNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     const summary = (fixture.nativeElement as HTMLElement).querySelector('.hsn-summary');
@@ -56,7 +55,7 @@ describe('Note', () => {
 
   it('hides the HSN summary when the toggle is off', () => {
     setShowHsn(false);
-    TestBed.inject(NoteState).note.set(interStateNote());
+    TestBed.inject(DraftStore).note.set(interStateNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('.hsn-summary')).toBeNull();
@@ -64,7 +63,7 @@ describe('Note', () => {
 
   it('breaks out the tax block per rate slab', () => {
     setShowHsn(false);
-    TestBed.inject(NoteState).note.set(mixedSlabIntraNote());
+    TestBed.inject(DraftStore).note.set(mixedSlabIntraNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -74,7 +73,7 @@ describe('Note', () => {
 
   it('renders the seller and buyer names', () => {
     setShowHsn(true);
-    TestBed.inject(NoteState).note.set(interStateNote());
+    TestBed.inject(DraftStore).note.set(interStateNote());
     const fixture = TestBed.createComponent(Note);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';

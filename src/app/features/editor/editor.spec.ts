@@ -22,6 +22,16 @@ describe('Editor', () => {
     expect(component.grossTotalText()).toBe(paiseToRupeeString(23600));
   });
 
+  it('keeps the draft when the editor is recreated (navigation away and back)', () => {
+    const first = TestBed.createComponent(Editor);
+    first.componentInstance.addItem();
+    const expected = first.componentInstance.model().items.length;
+    first.destroy();
+
+    const second = TestBed.createComponent(Editor);
+    expect(second.componentInstance.model().items.length).toBe(expected);
+  });
+
   it('adds and removes line items', () => {
     const fixture = TestBed.createComponent(Editor);
     const component = fixture.componentInstance;

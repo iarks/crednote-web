@@ -1,9 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
-import { NoteState } from '../../data/note-state';
+import { DraftStore } from '../../data/draft-store';
 import { SettingsStore } from '../../data/settings-store';
 import { buildHsnSummary, computeTotals, isInterState, lineAmountPaise } from '../../core/calc';
 import { rupeesInWords } from '../../core/number-to-words';
 import { paiseToRupeeString, type Paise } from '../../core/money';
+import { toCreditNote } from '../../core/editable';
 import type { HsnSummaryRow, LineItem, Totals } from '../../core/types';
 
 @Component({
@@ -12,10 +13,10 @@ import type { HsnSummaryRow, LineItem, Totals } from '../../core/types';
   styleUrl: './note.css',
 })
 export class Note {
-  private readonly noteState = inject(NoteState);
+  private readonly draft = inject(DraftStore);
   private readonly settings = inject(SettingsStore);
 
-  readonly note = this.noteState.note;
+  readonly note = computed(() => toCreditNote(this.draft.note()));
   readonly showHsn = this.settings.showHsn;
   readonly totals = computed<Totals>(() => computeTotals(this.note(), rupeesInWords));
   readonly interState = computed(() => isInterState(this.note().seller, this.note().buyer));
