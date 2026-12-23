@@ -1,0 +1,46 @@
+<section class="settings">
+  <h2>Settings</h2>
+
+  <label>
+    Company name
+    <input type="text" [formField]="settingsForm.company.name" />
+  </label>
+  @if (settingsForm.company.name().touched() && settingsForm.company.name().invalid()) {
+    <p class="error">{{ settingsForm.company.name().errors()[0].message }}</p>
+  }
+
+  <label>
+    Address
+    <textarea rows="3" [formField]="settingsForm.company.address"></textarea>
+  </label>
+
+  <label>
+    GSTIN
+    <input type="text" [formField]="settingsForm.company.gstin" />
+  </label>
+  @if (settingsForm.company.gstin().touched() && settingsForm.company.gstin().invalid()) {
+    <p class="error">{{ settingsForm.company.gstin().errors()[0].message }}</p>
+  }
+
+  <label>
+    State
+    <input type="text" [formField]="settingsForm.company.state" />
+  </label>
+
+  <label>
+    State code
+    <input type="text" inputmode="numeric" [formField]="settingsForm.company.stateCode" />
+  </label>
+
+  <label class="toggle">
+    <input type="checkbox" [formField]="settingsForm.autofillCompany" />
+    Autofill company into every new note
+  </label>
+
+  <label class="toggle">
+    <input type="checkbox" [formField]="settingsForm.showHsn" />
+    Show HSN tax summary on the note
+  </label>
+
+  <button type="button" (click)="save()">Save settings</button>
+</section>

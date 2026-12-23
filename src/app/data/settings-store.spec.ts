@@ -13,7 +13,7 @@ describe('SettingsStore', () => {
   it('persists and reloads saved settings', () => {
     const store = new SettingsStore();
     store.save({
-      company: { name: 'Acme', address: ['X'], gstin: 'G', state: 'MH', stateCode: '27' },
+      company: { name: 'Acme', address: 'X', gstin: 'G', state: 'MH', stateCode: '27' },
       autofillCompany: true,
       showHsn: false,
     });

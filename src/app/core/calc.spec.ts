@@ -7,7 +7,7 @@ function makeItem(over: Partial<LineItem>): LineItem {
 }
 
 function makeParty(stateCode: string): Party {
-  return { name: '', address: [], gstin: '', state: '', stateCode };
+  return { name: '', address: '', gstin: '', state: '', stateCode };
 }
 
 function makeNote(items: LineItem[], buyerStateCode = '27'): CreditNote {

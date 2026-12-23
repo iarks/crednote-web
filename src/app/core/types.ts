@@ -2,7 +2,7 @@ import type { Paise } from './money';
 
 export interface Party {
   name: string;
-  address: string[];
+  address: string;
   gstin: string;
   state: string;
   stateCode: string;

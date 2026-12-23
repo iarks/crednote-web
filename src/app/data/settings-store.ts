@@ -28,7 +28,7 @@ export class SettingsStore {
 }
 
 function emptyCompany(): Party {
-  return { name: '', address: [], gstin: '', state: '', stateCode: '' };
+  return { name: '', address: '', gstin: '', state: '', stateCode: '' };
 }
 
 function defaults(): CompanySettings {
@@ -67,7 +67,7 @@ function isParty(value: unknown): value is Party {
   const record = value as Record<string, unknown>;
   return (
     typeof record['name'] === 'string' &&
-    Array.isArray(record['address']) &&
+    typeof record['address'] === 'string' &&
     typeof record['gstin'] === 'string' &&
     typeof record['state'] === 'string' &&
     typeof record['stateCode'] === 'string'
