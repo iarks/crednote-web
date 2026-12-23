@@ -1,4 +1,4 @@
-import { lineAmountPaise, subtotalPaise, isInterState } from './calc';
+import { lineAmountPaise, subtotalPaise, isInterState, buildTaxLines, buildHsnSummary } from './calc';
 import type { LineItem, Party } from './types';
 
 function makeItem(over: Partial<LineItem>): LineItem {
@@ -42,5 +42,61 @@ describe('isInterState', () => {
 
   it('ignores surrounding whitespace', () => {
     expect(isInterState(makeParty(' 27 '), makeParty('27'))).toBe(false);
+  });
+});
+
+describe('buildTaxLines', () => {
+  it('splits CGST and SGST equally for intra-state supply', () => {
+    const items = [
+      makeItem({ hsn: '1001', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+      makeItem({ hsn: '1001', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+    ];
+    const lines = buildTaxLines(items, false);
+    expect(lines).toHaveLength(1);
+    expect(lines[0].taxablePaise).toBe(20000);
+    expect(lines[0].cgstPaise).toBe(1800);
+    expect(lines[0].sgstPaise).toBe(1800);
+    expect(lines[0].igstPaise).toBe(0);
+  });
+
+  it('uses a single IGST figure for inter-state supply', () => {
+    const items = [
+      makeItem({ hsn: '1001', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+      makeItem({ hsn: '1001', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+    ];
+    const lines = buildTaxLines(items, true);
+    expect(lines).toHaveLength(1);
+    expect(lines[0].igstPaise).toBe(3600);
+    expect(lines[0].cgstPaise).toBe(0);
+    expect(lines[0].sgstPaise).toBe(0);
+  });
+
+  it('returns one line per distinct GST rate', () => {
+    const items = [
+      makeItem({ hsn: '1001', gstRatePct: 5, qty: 1, ratePaise: 10000 }),
+      makeItem({ hsn: '1002', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+    ];
+    expect(buildTaxLines(items, false)).toHaveLength(2);
+  });
+});
+
+describe('buildHsnSummary', () => {
+  it('returns a row per distinct HSN and rate', () => {
+    const items = [
+      makeItem({ hsn: '1001', gstRatePct: 5, qty: 1, ratePaise: 10000 }),
+      makeItem({ hsn: '1002', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+    ];
+    expect(buildHsnSummary(items, false)).toHaveLength(2);
+  });
+
+  it('merges items that share an HSN and rate', () => {
+    const items = [
+      makeItem({ hsn: '1001', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+      makeItem({ hsn: '1001', gstRatePct: 18, qty: 1, ratePaise: 10000 }),
+    ];
+    const rows = buildHsnSummary(items, false);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].taxablePaise).toBe(20000);
+    expect(rows[0].totalTaxPaise).toBe(3600);
   });
 });
